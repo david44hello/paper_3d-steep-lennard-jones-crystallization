@@ -1,0 +1,165 @@
+version: v0.4
+project:
+  name: >-
+    Crystallization in three dimensions for steep Lennard-Jones potentials
+  description: >-
+    Six compared theorems on the ground states of identical particles in three-dimensional space
+    with the pair potential r^(-bs) - b r^(-s), for fixed b > 1 and all large s. Periodic sets
+    have arbitrary cells and any number of particles per cell, energies are infinite pair sums,
+    and clusters are arbitrary finite sets. (1) There is one pressure p* > 0 such that the
+    periodic minimizers of the enthalpy per particle are exactly the relaxed hexagonal close
+    packing below p*, the face-centered cubic lattice above p*, and both at p*. The theorem
+    includes the leading asymptotics of p* and of the volume jump, the pressure at which the
+    axial ratio is ideal, and a positive cost for contacts between the two structures. (2) The
+    minimal energy of n particles in space is, for large n, n h(0) plus a term between positive
+    multiples of n^(2/3). In cubes with volume w per particle the minimal energy per particle
+    tends, as n grows, to the supremum of h(p) - p w over p >= 0. In nearly minimizing clusters
+    most particles see a winning crystal, and the fractions at coexistence obey the lever rule. (3) For the Gaussian at low density and for inverse powers with large
+    exponent the face-centered cubic lattice is the unique periodic minimizer at fixed density,
+    and it gives the constant in the asymptotics of the minimal Riesz energy on compact three-dimensional rectifiable sets
+    with positive finite three-dimensional measure. (4) A quantitative inequality bounds the excess enthalpy
+    of every periodic set from below by its defects, its strain and its interfaces. The theorems
+    have published theorems of other authors as explicit hypotheses: facts about the packing score
+    of T. C. Hales, the kissing number and the theorem on packings with twelve contacts, and for
+    one part of (3) a theorem of Borodachov, Hardin and Saff.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, math.MG]
+  msc2020: [82B26, 82D25, 52C17, 82B21]
+sources:
+- title: "3D Crystallization Proved for Steep Lennard-Jones Potentials; Pressure Flips Hexagonal Crystals to Cubic"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25432981
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25432981
+  relationship: formalizes
+  note: >-
+    Preprint, December 20, 2026. The formalization covers Theorems 1.1, 1.2, 1.3 and 6.1 and
+    follows version 2 (doi:10.5281/zenodo.25435667).
+- title: "A proof of the Kepler conjecture"
+  authors: [T. C. Hales]
+  id: 10.4007/annals.2005.162.1065
+  type: paper
+  location: https://doi.org/10.4007/annals.2005.162.1065
+  relationship: background
+  note: >-
+    Ann. of Math. 162 (2005), 1065-1185. Theorems 1.7 and 1.9, Lemmas 3.28, 5.9, 5.17 and 6.12
+    and the first sentence of Theorem 6.4 are hypotheses. The definition of the score follows
+    Sections 2 to 5, with corrected misprints that the guide lists.
+- title: "A proof of Fejes Toth's conjecture on sphere packings with kissing number twelve"
+  authors: [T. C. Hales]
+  id: "arXiv:1209.6043"
+  type: paper
+  location: https://arxiv.org/abs/1209.6043
+  relationship: background
+  note: "Theorem 1 is a hypothesis."
+- title: "Das Problem der dreizehn Kugeln"
+  authors: [K. Schütte, B. L. van der Waerden]
+  id: 10.1007/BF01343127
+  type: paper
+  location: https://doi.org/10.1007/BF01343127
+  relationship: background
+  note: "Math. Ann. 125 (1953), 325-334. The kissing number in dimension three is a hypothesis."
+- title: "Asymptotics for discrete weighted minimal Riesz energy problems on rectifiable sets"
+  authors: [S. V. Borodachov, D. P. Hardin, E. B. Saff]
+  id: 10.1090/S0002-9947-07-04416-9
+  type: paper
+  location: https://doi.org/10.1090/S0002-9947-07-04416-9
+  relationship: background
+  note: >-
+    Trans. Amer. Math. Soc. 360 (2008), 1559-1580, arXiv:math-ph/0602025. Theorem 1, equation (11), without weight and in
+    dimension three, is a hypothesis of the theorem on rectifiable sets.
+related_formalizations:
+- id: https://github.com/david44hello/paper_3d-steep-lennard-jones-crystallization/tree/c3206b14cd7efe0059bff97fc7630aaf1c72bf5e/lean
+  relationship: builds-on
+  note: >-
+    The Lean files published with version 2 of the same paper. They deduce the main statements from
+    explicit estimates on cuts, crystal branches, shells and boundaries. The present library reuses
+    their definitions and deductions, and it proves these estimates.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Crystallization in three dimensions for steep Lennard-Jones potentials
+  abstract: >-
+    Machine-checked proofs of the four main theorems of the source paper from published theorems of
+    other authors on sphere packings and Riesz energies: the pressure phase diagram of steep
+    Lennard-Jones potentials with its transition from hexagonal close packing to the face-centered
+    cubic lattice, the energies and local structure of finite clusters, the optimality of the
+    face-centered cubic lattice for the Gaussian at low density and for steep inverse powers, and
+    the quantitative inequality behind them.
+status:
+  completeness: complete
+  scope: >-
+    The six compared theorems state Theorems 1.1, 1.2, 1.3 and 6.1 of the paper for actual periodic
+    sets, clusters and rectifiable sets. Their hypotheses are published theorems of other authors.
+    No argument of the paper is assumed. The library also restates the numbered lemmas and
+    propositions, which are not compared. CLAIM_MAP.tsv lists differences.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: []
+    tool_setup: Written with the help of AI.
+fidelity:
+  divergences: >-
+    The compared statements are those of the paper. The threshold for s depends on
+    b, and in Theorem 6.1 also on the constant K_0. The density threshold for the Gaussian depends on
+    alpha. The hypotheses follow their sources, with misprints of the source
+    corrected as listed in WHAT_TO_READ.md. Some proofs differ from the printed ones.
+    WHAT_TO_READ.md has the details.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: >-
+    The statements and the hypotheses were compared with the paper and with their sources, and the
+    proofs were checked with Lean's kernel and lake comparator.
+alignment:
+  namespace: Crystal.Main
+  statements:
+  - source: "Theorem 1.1, the pressure phase diagram, with (3.6), (3.8) and the interface cost at coexistence."
+    lean: Crystal.Main.theorem_1_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.2, clusters in space and in cubes, local order and the lever rule, for the crystals of Theorem 1.1."
+    lean: Crystal.Main.theorem_1_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.3, the Gaussian at low density."
+    lean: Crystal.Main.theorem_1_3_gaussian
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.3, inverse powers with large exponent at every density."
+    lean: Crystal.Main.theorem_1_3_power
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.3, for large exponents the constant of the minimal Riesz energy on compact 3-rectifiable sets with positive finite three-dimensional measure."
+    lean: Crystal.Main.theorem_1_3_riesz
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 6.1, the quantitative periodic inequality."
+    lean: Crystal.Main.theorem_6_1
+    module: RegistryChallenge
+    status: proved

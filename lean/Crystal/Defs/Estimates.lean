@@ -1,8 +1,8 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
+public import Crystal.Defs.All
 public import Crystal.Defs.Contacts
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 @[expose] public section
 noncomputable section
@@ -20,13 +20,6 @@ def regularEnergy (K : Cut) (A : Model) : ℝ :=
 
 def exceptionalEnergy (K : Cut) (A : Model) : ℝ :=
   ∑ x ∈ K.exceptional, pointedEnergy A.W K.Z.sites x
-
-def closeTo (C : Charts) (S : Set Point) (x y : Point) : Prop :=
-  ∃ z ∈ S, min (dist x z) (dist y z) ≤ C.L
-
-def boundary (K : Cut) (C : Charts) : ℝ :=
-  (∑ x ∈ K.Z.reps, ∑ y ∈ K.nbr x, if closeTo C K.G x y ∧
-    closeTo C (K.Z.sites \ K.G) x y then |dist x y - 1| else 0) / 2
 
 end Cut
 
@@ -68,10 +61,5 @@ def uniformEstimates (b : ℝ) : Prop :=
   ∃ (C : Charts) (c d B p₀ : ℝ), C.valid ∧ Scales c d B p₀ ∧
     ∀ᶠ s : ℝ in atTop, ∀ A : Model, A.b = b → A.s = s → A.allowed →
       A.relaxed C.box → Estimates C c d B p₀ A
-
-def periodicBound (b : ℝ) : Prop :=
-  ∃ (C : Charts) (c : ℝ), C.valid ∧ 0 < c ∧
-    ∀ᶠ s : ℝ in atTop, ∀ A : Model, A.b = b → A.s = s → A.allowed →
-      A.relaxed C.box → ∀ X : Periodic, ∃ K : Cut, K.valid C X ∧ K.bound C A c
 
 end Crystal

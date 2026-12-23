@@ -1,174 +1,158 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import Crystal.Defs.Pressure
-public import Crystal.Defs.Limits
-public import Crystal.Proofs.Asymptotic
-public import Crystal.Proofs.Riesz
-public import Crystal.Proofs.Local
+public import Crystal.Defs.All
+public import Crystal.Main.Assembly
+public import Crystal.Proofs.Parts
+public import Crystal.Proofs.RieszAttain
+
+/-!
+# The main theorems
+
+Theorems 1.1, 1.2, 1.3 and 6.1, with the same statements as in `RegistryChallenge.lean`. All
+definitions are in `Crystal.Defs.All`. The hypotheses are published theorems of others: facts about
+the packing score (`ScoreFacts`), the kissing number and packings with twelve contacts
+(`ContactFacts`), and the asymptotics of the discrete Riesz energy (`RieszTransfer`).
+-/
 
 @[expose] public section
 noncomputable section
-namespace Crystal
-open Filter Topology
+namespace Crystal.Main
+open Filter Topology MeasureTheory Defect
+open scoped Classical NNReal
 
-/-- Theorem 1.1(a). -/
-theorem low_pressure (b : ℝ) (hb : 1 < b) (D : ℝ → Branches) (T : ℝ → PathData)
-    (data : phaseData b D T) :
-    ∀ᶠ s : ℝ in atTop, 0 < (D s).pStar ∧
-      ∀ p : ℝ, 0 ≤ p → p < (D s).pStar → winners b s p ((D s).H p) :=
-  low_pressure_proof b hb D T data
+/-! ### Proofs from the data -/
 
-/-- Theorem 1.1(b). -/
-theorem coexistence (b : ℝ) (hb : 1 < b) (D : ℝ → Branches) (T : ℝ → PathData)
-    (data : phaseData b D T) :
-    ∀ᶠ s : ℝ in atTop, 0 < (D s).pStar ∧
-      occurs b s (D s).pStar ((D s).H (D s).pStar) ∧
-      occurs b s (D s).pStar ((D s).F (D s).pStar) ∧
-      (∀ X : Periodic, minimizes b s (D s).pStar X ↔
-        congruent X.sites ((D s).H (D s).pStar) ∨ congruent X.sites ((D s).F (D s).pStar)) ∧
-      ∀ p : ℝ, 0 ≤ p → occurs b s p ((D s).H p) → occurs b s p ((D s).F p) →
-        p = (D s).pStar :=
-  coexistence_proof b hb D T data
+theorem isLeast_boxMin {W : Potential} {w : ℝ} (h : BoundaryEstimates W w) {L : ℕ → ℝ}
+    (hL : sizes w L) : ∀ᶠ n in atTop, IsLeast (boxValues W n (L n)) (boxMin W L n) := by
+  filter_upwards [h.attain L hL] with n hn
+  obtain ⟨e, he⟩ := hn
+  rwa [boxMin, he.csInf_eq]
 
-/-- Theorem 1.1(c). -/
-theorem high_pressure (b : ℝ) (hb : 1 < b) (D : ℝ → Branches) (T : ℝ → PathData)
-    (data : phaseData b D T) :
-    ∀ᶠ s : ℝ in atTop, 0 < (D s).pStar ∧
-      ∀ p : ℝ, (D s).pStar < p → winners b s p ((D s).F p) :=
-  high_pressure_proof b hb D T data
+theorem phaseDiagram {b : ℝ} (hb : 1 < b) {D : ℝ → Branches} {T : ℝ → PathData}
+    (data : phaseData b D T) (terms : ScaleLimits b D T) : PhaseDiagram b D T where
+  bounded := by
+    filter_upwards [Limits.phase_floor data] with s hs p hp
+    obtain ⟨e, he⟩ := hs
+    refine ⟨e, ?_⟩
+    rintro _ ⟨X, rfl⟩
+    have : 0 ≤ X.volume := div_nonneg (abs_nonneg _) (Nat.cast_nonneg _)
+    exact (he X).trans (le_add_of_nonneg_right (mul_nonneg hp this))
+  low := low_pressure b hb D T data
+  coexistence := (coexistence b hb D T data).mono fun _ h => ⟨h.2.1, h.2.2.1, h.2.2.2.1⟩
+  high := (high_pressure b hb D T data).mono fun _ h => h.2
+  drop := volume_drop b hb D T data
+  axial := axial_crossing b hb D T data
+  pressure := pressure_equivalent b hb D T data terms
+  jump := jump_equivalent b hb D T data terms
+  axialPressure := axial_limit b hb D T data terms
+  interface := by
+    obtain ⟨C, c, d, B, p₀, hc, sc, all⟩ := data
+    refine ⟨C, c, hc, sc.cpos, ?_⟩
+    have low := low_pressure b hb D T ⟨C, c, d, B, p₀, hc, sc, all⟩
+    filter_upwards [all, low] with s h hp
+    have e := (h.2 _ hp.1.le).2
+    exact ⟨fun p hp' => (h.2 p hp').1, mul_pos sc.cpos e.tail, fun X => Assembly.assemble sc e X⟩
 
-/-- Theorem 1.1(d). -/
-theorem volume_drop (b : ℝ) (hb : 1 < b) (D : ℝ → Branches) (T : ℝ → PathData)
-    (data : phaseData b D T) :
-    ∀ᶠ s : ℝ in atTop, 0 < (D s).vF (D s).pStar ∧
-      (D s).vF (D s).pStar < (D s).vH (D s).pStar :=
-  volume_drop_proof b hb D T data
+theorem clusters_of_data {b : ℝ} (hb : 1 < b) {D : ℝ → Branches} (data : clusterData b D) :
+    Clusters b D where
+  free := by
+    filter_upwards [data, free_surface b hb D data] with s h hs
+    exact ⟨fun n hn => ⟨hs.1 n hn, fun e he => csInf_le (h.surface.feasible n hn).2 he⟩, hs.2⟩
+  attained := data.mono fun _ h w hw _ hL => isLeast_boxMin (h.boundary w hw) hL
+  cubes := (cube_dual b hb D data).mono fun _ h w hw L hL => (h w hw L hL).2
+  dual := by
+    filter_upwards [data] with s h w hw
+    obtain ⟨p, hp, tr⟩ := coveringTrial h.branch hw
+    refine ⟨⟨p, hp, tr.dual h.branch hp⟩, ?_⟩
+    rintro _ ⟨q, hq, rfl⟩
+    rw [tr.dual h.branch hp]
+    obtain ⟨X, Y, t, ht, ht', hv, he⟩ := tr
+    have left := mul_le_mul_of_nonneg_left (h.branch.lower q hq X) ht
+    have right := mul_le_mul_of_nonneg_left (h.branch.lower q hq Y) (sub_nonneg.mpr ht')
+    have volume := mul_le_mul_of_nonneg_left hv hq
+    unfold enthalpy at left right
+    linarith only [left, right, he, volume]
+  segment := by
+    filter_upwards [data] with s h w hw
+    exact (coexistenceTrial h.branch hw).dual h.branch h.branch.positive.le
+  plateau := by
+    filter_upwards [data] with s h w hw
+    simpa using (vacuumTrial h.branch hw).dual h.branch le_rfl
+  cubeOrder := cube_local b hb D data
+  freeOrder := free_local b hb D data
+  leverRule := cube_lever b hb D data
 
-/-- Theorem 1.1(e). -/
-theorem axial_crossing (b : ℝ) (hb : 1 < b) (D : ℝ → Branches) (T : ℝ → PathData)
-    (data : phaseData b D T) :
-    ∀ᶠ s : ℝ in atTop, StrictMonoOn (D s).axis (Set.Ici 0) ∧
-      (D s).pAx ∈ Set.Ioo 0 (D s).pStar ∧
-      ∀ p : ℝ, 0 ≤ p → ((D s).axis p = ideal ↔ p = (D s).pAx) :=
-  axial_crossing_proof b hb D T data
+/-- Theorem 1.1, the pressure phase diagram: for each `b > 1` and all large `s` the enthalpy per
+particle is minimized exactly by relaxed HCP below one positive pressure, by relaxed FCC above it
+and by both at it. -/
+theorem theorem_1_1 (score : ScoreFacts) (contact : ContactFacts) {b : ℝ} (hb : 1 < b) :
+    ∃ (D : ℝ → Branches) (T : ℝ → PathData), PhaseDiagram b D T := by
+  obtain ⟨D, T, phase, terms, _⟩ := exists_data score contact hb
+  exact ⟨D, T, phaseDiagram hb phase terms⟩
 
-/-- Theorem 1.1(f). -/
-theorem pressure_equivalent (b : ℝ) (hb : 1 < b) (D : ℝ → Branches) (T : ℝ → PathData)
-    (data : phaseData b D T) (terms : ScaleLimits b D T) :
-    Tendsto (fun s => (D s).pStar / pressureLead b s) atTop (𝓝 1) :=
-  pressure_equivalent_proof b hb D T data terms
+/-- Theorem 1.2, unrestricted clusters: for the crystals of Theorem 1.1, the minimal energies of `n`
+particles in space and in cubes have the stated limits, and nearly minimizing clusters look locally
+like the winning crystals. -/
+theorem theorem_1_2 (score : ScoreFacts) (contact : ContactFacts) {b : ℝ} (hb : 1 < b) :
+    ∃ (D : ℝ → Branches) (T : ℝ → PathData), PhaseDiagram b D T ∧ Clusters b D := by
+  obtain ⟨D, T, phase, terms, data⟩ := exists_data score contact hb
+  exact ⟨D, T, phaseDiagram hb phase terms, clusters_of_data hb data⟩
 
-/-- Theorem 1.1(g). -/
-theorem jump_equivalent (b : ℝ) (hb : 1 < b) (D : ℝ → Branches) (T : ℝ → PathData)
-    (data : phaseData b D T) (terms : ScaleLimits b D T) :
-    Tendsto (fun s => (((D s).vH (D s).pStar - (D s).vF (D s).pStar) /
-      (D s).vF (D s).pStar) / volumeLead b s) atTop (𝓝 1) :=
-  jump_equivalent_proof b hb D T data terms
+/-- Theorem 1.3 for the Gaussian: at low density FCC is the unique periodic minimizer, and its
+energy per particle is the limit of the minimal energies per particle in cubes. -/
+theorem theorem_1_3_gaussian (score : ScoreFacts) (contact : ContactFacts) {α : ℝ} (hα : 0 < α) :
+    ∀ᶠ w : ℝ in atTop, periodicFCC (gauss α) w ∧ ∀ L, sizes w L →
+      (∀ᶠ n in atTop, IsLeast (boxValues (gauss α) n (L n)) (boxMin (gauss α) L n)) ∧
+        Tendsto (boxMin (gauss α) L) atTop (𝓝 (fccEnergy (gauss α) w)) := by
+  have data : gaussianData α := gaussianFromFamily (exists_family score contact true) hα
+  filter_upwards [data, gaussian_periodic α hα data, gaussian_cubes α hα data] with w h h₁ h₂
+  exact ⟨h₁.2, fun L hL => ⟨isLeast_boxMin h.boundary hL, (h₂.2 L hL).2⟩⟩
 
-/-- Theorem 1.1(h). -/
-theorem axial_limit (b : ℝ) (hb : 1 < b) (D : ℝ → Branches) (T : ℝ → PathData)
-    (data : phaseData b D T) (terms : ScaleLimits b D T) :
-    Tendsto (fun s => (D s).pAx / (D s).pStar) atTop (𝓝 (b ^ (-b/(b-1)))) :=
-  axial_limit_proof b hb D T data terms
+/-- Theorem 1.3 for inverse powers with large exponent: at every density FCC is the unique periodic
+minimizer, and its energy per particle is the limit of the minimal energies per particle in
+cubes. -/
+theorem theorem_1_3_power (score : ScoreFacts) (contact : ContactFacts) :
+    ∀ᶠ k : ℝ in atTop, ∀ w : ℝ, 0 < w → periodicFCC (power k) w ∧ ∀ L, sizes w L →
+      (∀ᶠ n in atTop, IsLeast (boxValues (power k) n (L n)) (boxMin (power k) L n)) ∧
+        Tendsto (boxMin (power k) L) atTop (𝓝 (fccEnergy (power k) w)) := by
+  have data : powerData := powerFromFamily (exists_family score contact false)
+  filter_upwards [data, inverse_periodic data, inverse_cubes data] with k h h₁ h₂ w hw
+  exact ⟨h₁ w hw, fun L hL => ⟨isLeast_boxMin (h w hw).boundary hL, (h₂ w hw L hL).2⟩⟩
 
-/-- Theorem 1.1(i). Per-contact cost in normalized units. -/
-theorem interface_cost (b : ℝ) (hb : 1 < b) (D : ℝ → Branches) (T : ℝ → PathData)
-    (data : phaseData b D T) :
-    ∃ (C : Charts) (c : ℝ), C.valid ∧ 0 < c ∧ ∀ᶠ s : ℝ in atTop,
-      0 < c * ((T s).model (D s).pStar).J ∧
-      ∀ X : Periodic, ∃ K : Cut, K.valid C X ∧
-        c * ((T s).model (D s).pStar).J * K.M ≤ K.excess ((T s).model (D s).pStar) :=
-  interface_cost_proof b hb D T data
+/-- Theorem 1.3 for compact rectifiable sets: for large exponents the constant in the asymptotics of
+the minimal Riesz energy is the zeta function of FCC. -/
+theorem theorem_1_3_riesz (score : ScoreFacts) (contact : ContactFacts) (riesz : RieszTransfer) :
+    ∀ᶠ k : ℝ in atTop, ∀ (d : ℕ) (A : Set (Ambient d)), Rectifiable3 A →
+      (∀ n, IsLeast {e | ∃ S : Finset (Ambient d), S.card = n ∧ (S : Set (Ambient d)) ⊆ A ∧
+        pairSum (power k) S = e} (rieszMin A k n)) ∧
+      Tendsto (rieszScaled A k) atTop (𝓝 (unitZeta k / (μHE[3] A).toReal ^ (k/3))) := by
+  have data : powerData := powerFromFamily (exists_family score contact false)
+  filter_upwards [data, eventually_gt_atTop (3 : ℝ)] with k hk hk3
+  obtain ⟨C, hc, hall⟩ := riesz k hk3
+  have hC := tendsto_nhds_unique hc (Riesz.identify k (hk 1 zero_lt_one))
+  refine fun d A hA => ⟨fun n => ?_, hC ▸ hall d A hA⟩
+  have hi : A.Infinite := by
+    intro hf
+    let _ : NullSingletonClass (μH[((3 : ℕ) : ℝ)] : Measure (Ambient d)) :=
+      Measure.nullSingletonClass_hausdorff _ (by norm_num)
+    have zero : (μHE[3] : Measure (Ambient d)) A = 0 := by
+      rw [Measure.euclideanHausdorffMeasure_def, Measure.smul_apply,
+        hf.measure_zero _, smul_zero]
+    exact hA.2.1.ne' zero
+  obtain ⟨S, hs, hS, hmin⟩ := CompactPairs.powerMinimum hA.1 hi (zero_lt_three.trans hk3) n
+  have least : IsLeast {e | ∃ S : Finset (Ambient d), S.card = n ∧
+      (S : Set (Ambient d)) ⊆ A ∧ pairSum (power k) S = e} (pairSum (power k) S) := by
+    refine ⟨⟨S, hs, hS, rfl⟩, ?_⟩
+    rintro _ ⟨U, hU, hUA, rfl⟩
+    exact hmin U hU hUA
+  rwa [rieszMin, least.csInf_eq]
 
-/-- Theorem 1.2(a). -/
-theorem free_surface (b : ℝ) (hb : 1 < b) (D : ℝ → Branches)
-    (data : clusterData b D) :
-    ∀ᶠ s : ℝ in atTop, surfaceConclusion (lj b s) :=
-  free_surface_proof b hb D data
-
-/-- Theorem 1.2(b). -/
-theorem cube_dual (b : ℝ) (hb : 1 < b) (D : ℝ → Branches)
-    (data : clusterData b D) :
-    ∀ᶠ s : ℝ in atTop, ∀ w : ℝ, 0 < w →
-      inCubes (lj b s) w (dualEnergy (lj b s) w) :=
-  cube_dual_proof b hb D data
-
-/-- Theorem 1.2(c). -/
-theorem cube_segment (b : ℝ) (hb : 1 < b) (D : ℝ → Branches)
-    (data : clusterData b D) :
-    ∀ᶠ s : ℝ in atTop, ∀ w ∈ Set.Icc ((D s).vF (D s).pStar) ((D s).vH (D s).pStar),
-      inCubes (lj b s) w (bulk (lj b s) (D s).pStar - (D s).pStar * w) :=
-  cube_segment_proof b hb D data
-
-/-- Theorem 1.2(d). -/
-theorem cube_plateau (b : ℝ) (hb : 1 < b) (D : ℝ → Branches)
-    (data : clusterData b D) :
-    ∀ᶠ s : ℝ in atTop, ∀ w : ℝ, (D s).vH 0 ≤ w →
-      inCubes (lj b s) w (bulk (lj b s) 0) :=
-  cube_plateau_proof b hb D data
-
-/-- Theorem 1.2(e). -/
-theorem cube_local (b : ℝ) (hb : 1 < b) (D : ℝ → Branches)
-    (data : clusterData b D) :
-    ∀ᶠ s : ℝ in atTop, ∀ (w : ℝ) (L : ℕ → ℝ) (S : ℕ → Finset Point),
-      0 < w → sizes w L → samples L S →
-      Tendsto (fun n => specific (lj b s) S n - boxMin (lj b s) L n) atTop (𝓝 0) →
-      ∃ p : ℝ, 0 ≤ p ∧ dualEnergy (lj b s) w = bulk (lj b s) p - p*w ∧
-        localOrder S (winning (D s) p) :=
-  cube_local_proof b hb D data
-
-/-- Theorem 1.2(f). -/
-theorem free_local (b : ℝ) (hb : 1 < b) (D : ℝ → Branches)
-    (data : clusterData b D) :
-    ∀ᶠ s : ℝ in atTop, ∀ S : ℕ → Finset Point,
-      (∀ᶠ n in atTop, (S n).card = n) →
-      Tendsto (fun n => specific (lj b s) S n - freeMin (lj b s) n / n) atTop (𝓝 0) →
-      localOrder S (fun T => T = (D s).H 0) :=
-  free_local_proof b hb D data
-
-/-- Theorem 1.2(g). -/
-theorem cube_lever (b : ℝ) (hb : 1 < b) (D : ℝ → Branches)
-    (data : clusterData b D) :
-    ∀ᶠ s : ℝ in atTop, ∀ (w : ℝ) (L : ℕ → ℝ) (S : ℕ → Finset Point),
-      w ∈ Set.Icc ((D s).vF (D s).pStar) ((D s).vH (D s).pStar) →
-      sizes w L → samples L S →
-      Tendsto (fun n => specific (lj b s) S n - boxMin (lj b s) L n) atTop (𝓝 0) →
-      ∃ F, classified (D s) S F ∧
-        Tendsto (fun n => frequency (F n) n) atTop (𝓝 (lever (D s) w)) ∧
-        Tendsto (fun n => frequency (S n \ F n) n) atTop (𝓝 (1 - lever (D s) w)) :=
-  cube_lever_proof b hb D data
-
-/-- Theorem 1.3(a). -/
-theorem gaussian_periodic (α : ℝ) (hα : 0 < α) (data : gaussianData α) :
-    ∀ᶠ w : ℝ in atTop, 0 < w ∧ periodicFCC (gauss α) w :=
-  gaussian_periodic_proof α hα data
-
-/-- Theorem 1.3(b). -/
-theorem gaussian_cubes (α : ℝ) (hα : 0 < α) (data : gaussianData α) :
-    ∀ᶠ w : ℝ in atTop, 0 < w ∧ inCubes (gauss α) w (fccEnergy (gauss α) w) :=
-  gaussian_cubes_proof α hα data
-
-/-- Theorem 1.3(c). -/
-theorem inverse_periodic (data : powerData) :
-    ∀ᶠ k : ℝ in atTop, ∀ w : ℝ, 0 < w → periodicFCC (power k) w :=
-  inverse_periodic_proof data
-
-/-- Theorem 1.3(d). -/
-theorem inverse_cubes (data : powerData) :
-    ∀ᶠ k : ℝ in atTop, ∀ w : ℝ, 0 < w →
-      inCubes (power k) w (fccEnergy (power k) w) :=
-  inverse_cubes_proof data
-
-/-- Theorem 1.3(e). -/
-theorem riesz_limit (data : powerData) (bhs : bhsTransfer) :
-    ∀ᶠ k : ℝ in atTop, ∀ (d : ℕ) (A : Set (Ambient d)), admissible3 A →
-      Tendsto (rieszScaled A k) atTop (𝓝 (unitZeta k / measure3 A ^ (k/3))) :=
-  riesz_limit_proof data bhs
-
-/-- Theorem 6.1. -/
-theorem quantitative_periodic (b : ℝ) (hb : 1 < b) (data : uniformEstimates b) :
+/-- Theorem 6.1, the quantitative periodic inequality: for all large `s` every periodic set has one
+cut on which the volume bound (5.1) holds and the excess enthalpy pays for the defects, the strain
+and the interfaces. -/
+theorem theorem_6_1 (score : ScoreFacts) (contact : ContactFacts) {b : ℝ} (hb : 1 < b) :
     periodicBound b :=
-  Assembly.periodic b hb data
+  Defect.theorem_6_1 score contact hb
 
-end Crystal
+end Crystal.Main

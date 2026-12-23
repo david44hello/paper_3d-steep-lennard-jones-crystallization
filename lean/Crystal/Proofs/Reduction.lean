@@ -28,7 +28,7 @@ def residual (A : Model) (K : Cut) (g : Point → ℝ) (D : ℝ) :=
     ∑ x ∈ K.regular, ((if K.cubic x then A.gF else A.gH) +
       idealDifference K g D (A.W (Real.sqrt 6)) x)
 
-/-- Unproved geometric, shell and pruning estimates used by the assembly.
+/-- Geometric, shell and pruning estimates for one cut, from which the assembly follows.
 Here D is the second-layer difference and loss bounds the per-interface
 error after subtracting the fixed-range ideal contribution. -/
 structure Local (C : Charts) (c d B loss D : ℝ) (A : Model) (K : Cut) (X : Periodic) : Prop where

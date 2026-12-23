@@ -11,9 +11,8 @@ namespace Crystal
 open Filter Topology
 open scoped Classical
 
-/-! Sufficient inputs for the comparison statements. These are hypotheses
-about local geometry, short-range and tail estimates, and pure branches.
-No family of witnesses to these hypotheses is postulated globally. -/
+/-! Estimates on local geometry, on the short-range and the tail interaction, and on the pure
+branches, from which the comparison statements follow. -/
 
 namespace Deductions
 open Differentiation ScaleTerms

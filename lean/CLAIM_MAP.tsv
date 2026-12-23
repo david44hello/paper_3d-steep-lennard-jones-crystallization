@@ -1,61 +1,106 @@
-paper_claim	paper_lines	lean_declaration	scope_class	scope_notes	comparator
-Theorem 1.1(a)	86–91	Crystal.low_pressure	PROVED GIVEN phaseData	Fixed b>1, all sufficiently large finite real s, T=0. One branch family and p*>0. Precisely relaxed HCP up to isometry for 0≤p<p*, arbitrary cells and bases.	yes
-Theorem 1.1(b)	86–92	Crystal.coexistence	PROVED GIVEN phaseData	At that p* both optimized crystals attain the infimum, and no third type. Include reflections.	yes
-Theorem 1.1(c)	86–93	Crystal.high_pressure	PROVED GIVEN phaseData	At every p>p* only optimized FCC wins up to isometry. Same pressure and branches as (a,b).	yes
-Theorem 1.1(d)	95	Crystal.volume_drop	PROVED GIVEN phaseData	0<V_F*<V_H* per particle, with actual branch volumes at p*.	yes
-Theorem 1.1(e)	96–97	Crystal.axial_crossing	PROVED GIVEN phaseData	2d/a strictly increasing through the HCP phase. Unique crossing of sqrt(8/3) at 0<p_ax<p*.	yes
-Theorem 1.1(f)	98,632–636	Crystal.pressure_equivalent	PROVED GIVEN phaseData and ScaleLimits	(3.6) as s→∞ at fixed b, p* ~ (2bs/v) b^(b/(b−1)) T^(bs+3), v=1/sqrt(2), T=sqrt(8/3).	yes
-Theorem 1.1(g)	98,632–636	Crystal.jump_equivalent	PROVED GIVEN phaseData and ScaleLimits	(3.6) (V_H*−V_F*)/V_F* ~ (b−1)/(2 b²s) T^(−bs). Normalize by FCC.	yes
-Theorem 1.1(h)	98,671–673	Crystal.axial_limit	PROVED GIVEN phaseData and ScaleLimits	(3.8) p_ax/p* → b^(−b/(b−1)). Pressures from (a–e).	yes
-Theorem 1.1(i)	99–101,1341–1343	Crystal.interface_cost	PROVED GIVEN phaseData	Read together with coexistence_cut, which retains all penalties on one common cut.	yes
-Theorem 1.2(a)	104–111	Crystal.free_surface	PROVED GIVEN clusterData	Free minimum attained for N distinct points. Above N h(0) by two strictly positive bounds times N^(2/3).	yes
-Theorem 1.2(b)	111–115	Crystal.cube_dual	PROVED GIVEN clusterData	All w>0, closed cubes with L_N³/N→w. Free-boundary minimum per particle tends to sup over all p≥0 of h(p)−pw.	yes
-Theorem 1.2(c)	116–117,1418–1429	Crystal.cube_segment	PROVED GIVEN clusterData	Linear h(p*)−p*w throughout [V_F*,V_H*].	yes
-Theorem 1.2(d)	117–118	Crystal.cube_plateau	PROVED GIVEN clusterData	Value h(0) for every w≥V_H(0), including equality.	yes
-Theorem 1.2(e)	118–126,1451–1470	Crystal.cube_local	PROVED GIVEN clusterData	Any asymptotic minimizing cube sequence. For each fixed radius and tolerance, uniform particle has two-sided local match to a winner up to rigid motion with probability tending to one.	yes
-Theorem 1.2(f)	124–129,1456–1457	Crystal.free_local	PROVED GIVEN clusterData	Same for arbitrary free asymptotically minimizing clusters, only zero-pressure HCP. No global orientation claim.	yes
-Theorem 1.2(g)	120–121,1425–1426,1472–1487	Crystal.cube_lever	PROVED GIVEN clusterData	Any such coexistence sequence. Particle fractions approach (V_H*−w)/(V_H*−V_F*) for FCC and complement for HCP, endpoints included.	yes
-Theorem 1.3(a)	131–135	Crystal.gaussian_periodic	PROVED GIVEN gaussianData	Every α>0, all sufficiently low positive densities depending on α. Gaussian exp(−α r²), FCC unique periodic minimizer at that density up to isometry.	yes
-Theorem 1.3(b)	135–136	Crystal.gaussian_cubes	PROVED GIVEN gaussianData	Unrestricted Gaussian cube minimum per particle tends to that FCC energy at the same densities.	yes
-Theorem 1.3(c)	133–135	Crystal.inverse_periodic	PROVED GIVEN powerData	For all sufficiently large real k, every positive density, r^(−k) minimized uniquely among periodic sets by FCC at prescribed density.	yes
-Theorem 1.3(d)	135–136	Crystal.inverse_cubes	PROVED GIVEN powerData	Unrestricted inverse-power cube minimum per particle tends to that same FCC energy.	yes
-Theorem 1.3(e)	137–149,1489–1500	Crystal.riesz_limit	PROVED GIVEN powerData and bhsTransfer	Every compact Lipschitz image of a bounded subset of R³ into Euclidean space, 0<H³<∞ with plane normalization. Ordered-pair minimum times N^(−1−k/3) → FCC covolume-one zeta/H³(A)^(k/3).	yes
-Theorem 6.1	1219–1234	Crystal.quantitative_periodic	PROVED GIVEN uniformEstimates	Full estimate with one uniform positive coefficient. See all_parameters for existence of the optimized spacings.	yes
-Joint phase diagram	86–98	Crystal.Deductions.diagram	PROVED GIVEN the path estimates	All regimes for one transition pressure, with actual minimizing sets, volume drop and axial crossing.	no
-Branch reduction	510–681	Crystal.Deductions.pressure	PROVED GIVEN the path estimates	Derives phaseData and all seven scaling limits. See the guide for open shell and geometric estimates.	no
-Evaluation in physical units	510–571	Crystal.Physical.Units.atPressure	PROVED GIVEN the scale relations, box minimizers and geometric rigidity	Explicit lattice cells and their energies, rescaling and supercell transport.	no
-Pressure derivative	630–644	Crystal.Differentiation.inverse	PROVED GIVEN differentiability and the scaling equations	Derives the inverse pressure derivative.	no
-Branch signs	591–675	Crystal.Signs.bracket	PROVED GIVEN the shell bounds and normalization	Proves opposite end signs and brackets the axial crossing.	no
-Leading terms	619–675	Crystal.ScaleTerms.fromShells	PROVED GIVEN phaseData and the three uniform shell errors	Derives pressure and jump factors and the axial pressure ratio inputs.	no
-Interface and all costs together	1219–1234,1341–1343	Crystal.coexistence_cut	PROVED GIVEN phaseData	The same cut witnesses every penalty and the contact projection at coexistence.	no
-Periodic cell independence	64–72,1208–1218	Crystal.Tiling.invariant	PROVED	Energy and volume per particle are unchanged by cell enlargement.	no
-Isometry invariance	81–84	Crystal.Motion.invariant	PROVED	Allows reflections as well as translations and rotations.	no
-Pure FCC	549–563	Crystal.Cubic.volume	PROVED	Explicit parity lattice covolume.	no
-Pure HCP	549–563	Crystal.Hexagonal.energy	PROVED	The two representatives have equal site energies.	no
-Pure HCP	549–563	Crystal.Hexagonal.volume	PROVED	Specific volume of the two-layer cell.	no
-Relaxed spacings	572–590	Crystal.Relaxation.exists_relaxed	PROVED	Both box minima exist for every allowed normalized model and every box radius strictly between zero and one.	no
-Quantitative bound with spacings	1219–1234	Crystal.Relaxation.all_parameters	PROVED GIVEN uniformEstimates	The original parameters are chosen before the optimized spacings and arbitrary input configuration.	no
-Finite patch propagation	395–509,1333–1343	Crystal.Patches.both	PROVED GIVEN finiteFit	A finite exact matching hypothesis implies both global rigidity statements.	no
-Overlap	395–509,1333–1343	Crystal.Propagation.global	PROVED	A periodic model with sufficiently dense translation periods propagates from overlapping exact patches.	no
-Contact charges	935–942	Crystal.Edge.charge	PROVED	Each disagreeing contact charges a losing endpoint even across a cell face.	no
-Layer identity	771–804	Crystal.Layers.identity	PROVED GIVEN a bounded periodic layer profile with the prescribed regular values	The graph expression has the stated wall term up to an explicit boundary error.	no
-Choice of cut	1146–1207	Crystal.Adaptive.horizon	PROVED	Exponential growth exceeds the prescribed cubic growth at a uniform finite index.	no
-Choice of cut	1146–1207	Crystal.Adaptive.localCut	PROVED GIVEN the collar estimates and growth bounds	Chooses a collar and pays the boundary error from the score surplus.	no
-Exceptional sites	1292–1329	Crystal.Exceptional.lowPressure	PROVED GIVEN contact tail, well and cut bounds	Deficient incidences pay for every exceptional site at low pressure.	no
-Exceptional sites	1292–1329	Crystal.Exceptional.largePressure	PROVED GIVEN contact tail, threshold and cut bounds	Pressure pays for the negative part at high pressure.	no
-Periodic comparison	761–770,1219–1331	Crystal.Reduction.uniform	PROVED GIVEN the uniform lower-level inputs	Assembles the coefficient, two layer regimes and both pressure regimes.	no
-Free minimum	1375–1384	Crystal.FreeBounds.freeMinimum	PROVED	All populations and all positive exponents at fixed ratio greater than one.	no
-Free surface law	1346–1384	Crystal.freeSurfaceFromPhase	PROVED GIVEN phaseData	No separate finite-sample inputs.	no
-Projection count	1352–1369	Crystal.Projection.countCopy	PROVED GIVEN separation, isolation and regular charts	Bounds the two-thirds power of the population by 121 times the exceptional count.	no
-Cube comparison	1386–1450	Crystal.boundaryFromPhase	PROVED GIVEN phaseData	Realizes slabs and padded copies with the prescribed particle counts.	no
-Volume continuity	619–631,1412–1423	Crystal.volumesFromPhase	PROVED GIVEN phaseData	Dilation and the shape-dependent sums give continuity on the winning pressure intervals.	no
-All cube energies	1386–1450	Crystal.allDensitiesFromPhase	PROVED GIVEN phaseData	Cube limit, affine segment and plateau with no additional branch or boundary premises.	no
-Local count	1451–1470	Crystal.Defects.finiteEstimate	PROVED GIVEN a finite neighborhood test and normalized estimates	Controls failure frequency uniformly over enlarged period cells.	no
-Phase classification	1472–1487	Crystal.Classification.chooseLabels	PROVED GIVEN local order at coexistence	One choice of labels works for all fixed radii and tolerances.	no
-All cluster inputs	1344–1487	Crystal.Deductions.clusters	PROVED GIVEN the path, finite matching and local comparisons	Recovers all clusterData inputs, including the hypotheses used for the two phase fractions.	no
-Repulsive reduction	676–681,1396–1411	Crystal.Deductions.repulsion	PROVED GIVEN both normalized pure families	Derives the full periodic and box inputs in both cases.	no
-Repulsive supporting pressure	1396–1411	Crystal.Repulsive.support	PROVED GIVEN normalized comparison and change of units	Includes equality rigidity against arbitrary periodic competitors.	no
-Gaussian family	676–681,1386–1411	Crystal.gaussianFromFamily	PROVED GIVEN Repulsive.family true	No independent box hypothesis.	no
-Inverse powers	1396–1411	Crystal.powerFromFamily	PROVED GIVEN Repulsive.family false	No independent box hypothesis.	no
-Riesz attainment	137–149,1489–1500	Crystal.riesz_attained	PROVED	The compact-set infimum is a minimum at every positive exponent.	no
-Ordered cube scaling	1489–1500	Crystal.Riesz.scaleMinimum	PROVED GIVEN a minimum on the dilated cube	Double-counting cancels the half in the site energy.	no
+paper_claim	paper_section	lean_declaration	scope_class	scope_notes	comparator
+Theorem 1.1 (the infimum h(p) is finite)	Section 1	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause bounded of Crystal.Main.PhaseDiagram. Every b > 1, all sufficiently large real s, every p >= 0. One family of crystals D and of normalized models T for all rows of Theorem 1.1.	yes
+Theorem 1.1 (HCP for 0 <= p < p_*)	Section 1	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause low. p_* > 0. The minimizers among all periodic sets are exactly the isometric copies of the HCP crystal, reflections included.	yes
+Theorem 1.1 (both crystals at p = p_*)	Section 1	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause coexistence. Both crystals attain the infimum, and every minimizer is a copy of one of them.	yes
+Theorem 1.1 (FCC for p > p_*)	Section 1	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause high.	yes
+Theorem 1.1 (optimized spacings)	Section 1	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause interface, first part. At every p >= 0 the spacings are positive and minimize the normalized enthalpy of each crystal in a box of radius of order 1/s about the unit crystal.	yes
+Theorem 1.1 (smaller FCC volume at coexistence)	Section 1	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause drop. 0 < V_F^* < V_H^*, volumes per particle.	yes
+Theorem 1.1 (HCP axial ratio)	Section 1	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause axial. The ratio increases strictly on [0, infinity) and equals sqrt(8/3) exactly at p_ax, with 0 < p_ax < p_*.	yes
+Theorem 1.1 with (3.6) (transition pressure)	Sections 1 and 3.2	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause pressure. p_* divided by the printed leading term tends to 1 as s -> infinity at fixed b.	yes
+Theorem 1.1 with (3.6) (volume jump)	Sections 1 and 3.2	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause jump. The relative jump (V_H^* - V_F^*)/V_F^* divided by the printed leading term tends to 1.	yes
+Theorem 1.1 with (3.8) (pressure of the ideal axial ratio)	Sections 1 and 3.2	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause axialPressure. p_ax/p_* -> b^(-b/(b-1)).	yes
+Theorem 1.1 (positive cost for each contact between different types at coexistence)	Section 1	Crystal.Main.theorem_1_1	PROVED GIVEN ScoreFacts, ContactFacts	Clause interface, second part. The full bound (6.1) at p_* for every periodic set, on one common cut that also pays for deleted and exceptional sites and for strain. The coefficient c J of the contacts is positive.	yes
+Theorem 1.2 (free clusters, order N^(2/3))	Section 1	Crystal.Main.theorem_1_2	PROVED GIVEN ScoreFacts, ContactFacts	Clause free of Crystal.Main.Clusters. The minimum is attained for every N >= 1. The bounds hold for all large N with two positive constants that depend on b and s. The crystals are those of Theorem 1.1 in all rows of Theorem 1.2.	yes
+Theorem 1.2 (energy in cubes)	Section 1	Crystal.Main.theorem_1_2	PROVED GIVEN ScoreFacts, ContactFacts	Clauses attained, cubes and dual. Every w > 0 and all closed cubes with volume N w + o(N). The minimum is attained for all large N, and the supremum over p >= 0 is a maximum.	yes
+Theorem 1.2 (linear interpolation at coexistence)	Section 1	Crystal.Main.theorem_1_2	PROVED GIVEN ScoreFacts, ContactFacts	Clause segment. The value is h(p_*) - p_* w for V_F^* <= w <= V_H^*, end points included.	yes
+Theorem 1.2 (value h(0) at low density)	Section 1	Crystal.Main.theorem_1_2	PROVED GIVEN ScoreFacts, ContactFacts	Clause plateau. All w >= V_H(0).	yes
+Theorem 1.2 (local order in cubes)	Section 1	Crystal.Main.theorem_1_2	PROVED GIVEN ScoreFacts, ContactFacts	Clause cubeOrder. Every asymptotically minimizing sequence at every w > 0. For each radius and tolerance the fraction of particles without a two-sided match to a winning crystal at a supporting pressure tends to zero.	yes
+Theorem 1.2 (local order in free clusters)	Section 1	Crystal.Main.theorem_1_2	PROVED GIVEN ScoreFacts, ContactFacts	Clause freeOrder. The same with the HCP crystal at pressure zero.	yes
+Theorem 1.2 (lever rule)	Sections 1 and 7.3	Crystal.Main.theorem_1_2	PROVED GIVEN ScoreFacts, ContactFacts	Clause leverRule. V_F^* <= w <= V_H^*, end points included. One classification of the particles serves all radii and tolerances. The FCC fraction tends to (V_H^* - w)/(V_H^* - V_F^*).	yes
+Theorem 1.3 (Gaussian, periodic minimizer)	Section 1	Crystal.Main.theorem_1_3_gaussian	PROVED GIVEN ScoreFacts, ContactFacts	First part. Every alpha > 0 and all sufficiently large volumes per particle w. FCC is the unique periodic minimizer at this density up to isometry.	yes
+Theorem 1.3 (Gaussian, minimum in cubes)	Section 1	Crystal.Main.theorem_1_3_gaussian	PROVED GIVEN ScoreFacts, ContactFacts	Second part. The minimum is attained for all large N and tends to the FCC energy per particle.	yes
+Theorem 1.3 (inverse powers, periodic minimizer)	Section 1	Crystal.Main.theorem_1_3_power	PROVED GIVEN ScoreFacts, ContactFacts	First part. One threshold for the exponent k serves all densities.	yes
+Theorem 1.3 (inverse powers, minimum in cubes)	Section 1	Crystal.Main.theorem_1_3_power	PROVED GIVEN ScoreFacts, ContactFacts	Second part. The minimum is attained for all large N and tends to the FCC energy per particle.	yes
+Theorem 1.3 (rectifiable sets)	Section 1	Crystal.Main.theorem_1_3_riesz	PROVED GIVEN ScoreFacts, ContactFacts, RieszTransfer	Compact Lipschitz images of bounded subsets of R^3 in R^d, for every d, with positive finite three-dimensional measure normalized as volume on three-planes. Ordered pairs. The minimum is attained for every N. For all large k.	yes
+Theorem 6.1	Section 6	Crystal.Main.theorem_6_1	PROVED GIVEN ScoreFacts, ContactFacts	Inequality (6.1), and on the same cut the volume bound (5.1) of Proposition 5.1 for every K_0 > 0. All normalized two-power interactions with 0 <= u <= u_max and the Gaussian. The contact tolerance, the radii and the accuracy of the charts and the box depend on b only. The separation loss, the multiplicity bound and c depend on b and K_0 only. The spacings minimize the enthalpy in the box. All large s.	yes
+Lemma 2.1 (existence of charts)	Section 2	Crystal.lemma_2_1_fixed_charts	PROVED GIVEN Hales12, Kiss12	The two members of ContactFacts.	no
+Lemma 2.1 (labelled form of a chart)	Section 2	Crystal.lemma_2_1_labelled_chart	PROVED	Radius at least 9 and tolerance at most 1/100. Links the first row of Lemma 2.1 to the next three.	no
+Lemma 2.1 (contacts and types)	Section 2	Crystal.lemma_2_1_contacts_and_types	PROVED	Radius at least 5 and tolerance at most 1/50. Contacts and types are defined by the set of sites alone, hence agree on overlaps. For sites within r - 3 of the centre.	no
+Lemma 2.1 (cells)	Section 2	Crystal.lemma_2_1_cells	PROVED	Same sizes, for sites within r - 4 of the centre. The cells are defined by the set of sites alone, hence agree on overlaps.	no
+Lemma 2.1, proof (pure patches)	Section 2	Crystal.lemma_2_1_pure_patch	PROVED	Regular sites without a contact to the other type within a given distance.	no
+Lemma 2.1, proof (from stars to layers)	Section 2	Crystal.lemma_2_1_layers	PROVED	Nonempty unit-separated sets all of whose contact stars are cubic or hexagonal.	no
+Lemma 2.1, proof (incidences of the cells)	Section 2	Crystal.lemma_2_1_incidences	PROVED	Eight tetrahedra and six octahedra at a site, two of each at a contact, one octahedron at a pair with distance sqrt(2).	no
+Lemma 2.2 (length coordinates, tetrahedron)	Section 2	Crystal.lemma_2_2_tetrahedron	PROVED	Coordinates of class C^2 at the unit lengths. The paper says smooth.	no
+Lemma 2.2 (length coordinates, octahedron)	Section 2	Crystal.lemma_2_2_octahedron	PROVED	As for the tetrahedron.	no
+Lemma 2.2 (rigidity of patches)	Section 2	Crystal.lemma_2_2_rigidity	PROVED	The constants depend on the radius of the patch only.	no
+Lemma 2.2 (infinitesimal rigidity)	Section 2	Crystal.lemma_2_2_linear_rigidity	PROVED		no
+Lemma 2.2 (change of the reference)	Section 2	Crystal.lemma_2_2_changed_reference	PROVED	Independent changes of the basal and the sloping contact length.	no
+Lemma 2.3 (the cells tile space locally)	Section 2	Crystal.lemma_2_3_tiling	PROVED	Charts of radius r >= 6 and tolerance at most 1/100, on the ball of radius r - 4.	no
+Lemma 2.3 (Voronoi cells)	Section 2	Crystal.lemma_2_3_voronoi	PROVED	Sites within r - 5 of the centre of the chart.	no
+Lemma 2.3 (partition of a cell)	Section 2	Crystal.lemma_2_3_partition	PROVED	Tolerance at most 1/100.	no
+Lemma 2.3 (share of a vertex)	Section 2	Crystal.lemma_2_3_share	PROVED	For one cell near a rigid copy of a regular cell.	no
+Lemma 2.3 (differentials of volume and diagonals)	Section 2	Crystal.lemma_2_3_differentials	PROVED	Includes the ideal volumes sqrt(2)/12 and sqrt(2)/3.	no
+Lemma 2.4 with (G1)	Section 2.1	Crystal.lemma_2_4_long_pairs	PROVED	Every range Lambda D with Lambda >= 1. The paper has 4 D and larger constants. Includes the compatibility of two labellings.	no
+Remark after Lemma 2.4 (no strain)	Section 2.1	Crystal.lemma_2_4_zero_strain	PROVED		no
+(3.1) (pressure from the interaction)	Section 3.1	Crystal.formula_3_1_pressure	PROVED	Two powers and Gaussian. Includes 0 <= P <= (5b + 12) s.	no
+(3.1) (unit of length)	Section 3.1	Crystal.formula_3_1_unit	PROVED	Exactly one unit for every p >= 0.	no
+Text after (3.1) (pressure and weight)	Section 3.1	Crystal.section_3_1_parameter	PROVED		no
+(3.2)	Section 3.1	Crystal.formula_3_2_balance	PROVED		no
+(3.2) on every stacking	Section 3.1	Crystal.formula_3_2_stackings	PROVED	For finite families of cells with two tetrahedra and two octahedra at every contact.	no
+(3.3)	Section 3.2	Crystal.formula_3_3_relaxed	PROVED	Existence, uniqueness and bounds of the minimizers in the box.	no
+(3.4)	Section 3.2	Crystal.formula_3_4_gap	PROVED	Two powers and Gaussian.	no
+Section 3.2 (the two branches exist)	Section 3.2	Crystal.section_3_2_branches	PROVED	The branches of the next rows.	no
+(3.5)	Section 3.2	Crystal.formula_3_5_derivative	PROVED	With an exponentially small relative error.	no
+Section 3.2 (single crossing)	Section 3.2	Crystal.section_3_2_crossing	PROVED	The two pure crystals are compared with each other only.	no
+Section 3.2 (volumes along the branches)	Section 3.2	Crystal.section_3_2_volumes	PROVED	The derivative of the enthalpy, strict decrease and the limit zero, for both crystals.	no
+(3.6) (transition pressure)	Section 3.2	Crystal.formula_3_6_pressure	PROVED	For the crossing of the two branches of pure crystals.	no
+(3.6) (volume jump)	Section 3.2	Crystal.formula_3_6_jump	PROVED	For the crossing of the two branches of pure crystals.	no
+Section 3.2 (pressure of the ideal axial ratio)	Section 3.2	Crystal.section_3_2_axial_pressure	PROVED	Existence, uniqueness and position below the transition pressure.	no
+(3.7)	Section 3.2	Crystal.formula_3_7_shape	PROVED	Sharper errors than printed. Includes the position of the axial ratio at pressure zero and at the crossing.	no
+Section 3.2 (derivative of the HCP branch, axial ratio)	Section 3.2	Crystal.section_3_2_axial_ratio	PROVED		no
+(3.8)	Section 3.2	Crystal.formula_3_8_axis	PROVED	For the crossing of the two branches of pure crystals and the weight at which the HCP branch has the ideal axial ratio.	no
+Section 3.2 (gap for repulsive interactions)	Section 3.2	Crystal.section_3_2_repulsive_gap	PROVED	Pure power and Gaussian.	no
+Section 3.2 (parameter of the Gaussian)	Section 3.2	Crystal.section_3_2_gaussian_parameter	PROVED	All sufficiently large values occur.	no
+(3.9) and the estimates in the band	Section 3.3	Crystal.formula_3_9_band	PROVED	The shell width eps is at most 1/16 for every b.	no
+Section 3.3 (off the band)	Section 3.3	Crystal.section_3_3_off_band	PROVED	The constant c_0 is 1/4.	no
+(3.10)	Section 3.4	Crystal.formula_3_10_tangent	PROVED		no
+Proposition 4.1, formula (4.2)	Section 4	Crystal.prop_4_1	PROVED	For the residuals (4.1) and the minimizers in the relaxation box. The wall coefficient is J/12. The o(1) is written as: for every eta > 0 and all large s.	no
+Proposition 4.1 (residuals)	Section 4	Crystal.prop_4_1_regular_energy	PROVED	Before the wall term is compared with the bulk gap. The needed comparison of the coefficients is part of the statement.	no
+Proposition 4.1 (form (4.2) with the wall term)	Section 4	Crystal.prop_4_1_cut	PROVED	For the regular part of a cut. The left side has energies and Voronoi volumes in place of residuals. The wall coefficient is J/12. The strain Q_ext is bounded by the boundary term.	no
+Section 4.1 (ideal site sum)	Section 4.1	Crystal.section_4_1_site_sum	PROVED		no
+(4.3)	Section 4.1	Crystal.formula_4_3_stacking	PROVED	Error at most 600 B for each exceptional site.	no
+(4.4)	Section 4.2	Crystal.formula_4_4_value	PROVED	All spacings in the box, s >= 125.	no
+(4.5)	Section 4.2	Crystal.formula_4_5_constant	PROVED		no
+(4.6)	Section 4.2	Crystal.formula_4_6_tail	PROVED		no
+(4.7), first estimate	Section 4.2	Crystal.formula_4_7_value	PROVED	The second estimate is part of the row (4.9).	no
+(4.8)	Section 4.2	Crystal.formula_4_8_cancel	PROVED	For every choice of coefficients that represent the first variations.	no
+(4.9)	Section 4.3	Crystal.formula_4_9_far	PROVED	Includes the second estimate (4.7).	no
+(4.10)	Section 4.4	Crystal.formula_4_10_near	PROVED		no
+Proposition 5.1	Section 5	Crystal.prop_5_1_localized_volume	PROVED GIVEN ScoreFacts, ContactFacts	Voronoi volumes at the regular sites in place of the equal shares V_i. The boundary term counts contacts within a fixed distance of both parts. One choice of delta and eta, not all small eta. The clauses on the sites of degree less than twelve are in Crystal.Cut.valid.	no
+(5.2) (weights and score)	Section 5.1	Crystal.formula_5_2_weights	PROVED		no
+(5.2) (sign of the weights)	Section 5.1	Crystal.formula_5_2_nonneg	PROVED GIVEN ScoreBound		no
+(5.2) (zero sum of the transfers)	Section 5.1	Crystal.formula_5_2_balance	PROVED	The paper cites this.	no
+Section 5.1 (gap of the weights)	Section 5.1	Crystal.section_5_1_gap	PROVED GIVEN ScoreBound, ScoreEquality, ScoreContinuous		no
+(5.3)	Section 5.1	Crystal.formula_5_3_radial	PROVED GIVEN RegionSum, QuadBound, SimplexCells	On accurate patches of a saturated packing.	no
+Section 5.1, item 1	Section 5.1	Crystal.section_5_1_transfers	PROVED GIVEN QuarterBound		no
+Section 5.1, item 2	Section 5.1	Crystal.section_5_1_reassigned	PROVED	For each other site separately.	no
+Lemma 5.2 (balance)	Section 5.2	Crystal.lemma_5_2_balance	PROVED	The weights w_i themselves, without averaging. The range is three.	no
+Lemma 5.2 (boundedness)	Section 5.2	Crystal.lemma_5_2_bounded	PROVED		no
+Lemma 5.2 (periodicity)	Section 5.2	Crystal.lemma_5_2_periodic	PROVED	For every translation that preserves the packing.	no
+Lemma 5.2 with (5.4)	Section 5.2	Crystal.lemma_5_2_flux	PROVED GIVEN ScoreBound, RegionSum, QuadBound, SimplexCells, QuarterBound		no
+Section 6 (pruning)	Section 6	Crystal.section_6_pruning	PROVED		no
+Section 6 (regular sites)	Section 6	Crystal.section_6_regular_sites	PROVED	From residuals to energies and Voronoi volumes.	no
+(6.2)	Section 6	Crystal.formula_6_2_exceptional	PROVED	For the exceptional sites of a cut. The volume surplus c_2 P n stands on both sides, so the bound holds for every c_2.	no
+Section 6 (exceptional sites, after (6.2))	Section 6	Crystal.section_6_exceptional_sites	PROVED	The two final bounds, for low and for high pressure.	no
+Section 6 (equality)	Section 6	Crystal.section_6_equality	PROVED		no
+Section 7.1 (free minimum)	Section 7.1	Crystal.section_7_1_minimum	PROVED	Every N and all s > 0.	no
+Section 7.1 (number of deficient sites)	Section 7.1	Crystal.section_7_1_deficient_sites	PROVED	With the constant 121.	no
+Section 7.2 (minima in cubes)	Section 7.2	Crystal.section_7_2_minimum	PROVED	Two powers and inverse powers.	no
+Section 7.2 (minima of the Gaussian)	Section 7.2	Crystal.section_7_2_gaussian_minimum	PROVED	All sufficiently low densities and all large N.	no
+Section 7.3 (classification of the particles)	Section 7.3	Crystal.section_7_3_classification	PROVED	The value of the fractions is the row on the lever rule.	no
+Section 7.4 (constant of the unit cube)	Section 7.4	Crystal.section_7_4_cube_constant	PROVED GIVEN ScoreFacts, ContactFacts	Without RieszTransfer. For all large k.	no
+Section 7.4 (attained minima)	Section 7.4	Crystal.section_7_4_minimum	PROVED	Infinite compact subsets of every metric space.	no
+Added: convergence for inverse powers	Section 1	Crystal.power_sum_converges	PROVED	Exponents larger than three, every periodic set and every point.	no
+Added: convergence for the Lennard-Jones potential	Section 1	Crystal.lj_sum_converges	PROVED	b > 1 and s > 3.	no
+Added: convergence for the Gaussian	Section 1	Crystal.gauss_sum_converges	PROVED		no
+Added: convergence for the normalized models	Section 6	Crystal.model_sum_converges	PROVED	All admissible models.	no

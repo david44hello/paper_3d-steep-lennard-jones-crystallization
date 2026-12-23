@@ -1,59 +1,29 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
+public import Crystal.Defs.All
 public import Crystal.Defs.Estimates
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+
+/-!
+# Estimates along the pressure
+
+Estimates on the two crystals as functions of the pressure, from which the parts of Theorem 1.1
+follow. No hypothesis of a main theorem uses them.
+-/
 
 @[expose] public section
 noncomputable section
 namespace Crystal
 open Filter Topology
 
-/-- Normalized models along a physical pressure path. -/
-structure PathData where
-  model : ℝ → Model
-  unitLength : ℝ → ℝ
-  slopeU : ℝ → ℝ
-
 namespace PathData
 
 def gap (T : PathData) (p : ℝ) := (T.model p).gF - (T.model p).gH
-def scale (T : PathData) (b s p : ℝ) := (T.unitLength p) ^ (b*s)
-def dilation (T : PathData) (b s p : ℝ) := (T.unitLength p) ^ (-(b*s)-3)
 def denom (T : PathData) (b s p : ℝ) :=
   s * (2 + (Real.sqrt 2) ^ (-s)) / vCell +
     (b*s+3) * (T.model p).P / ((b-1)*s*(T.model p).u)
 
 end PathData
-
-/-- Physical scales, evaluation on pure cells, change of units for
-arbitrary configurations, and the rigid-chart implication at zero strain. -/
-structure AtPressure (b s p : ℝ) (D : Branches) (T : PathData) (C : Charts) : Prop where
-  ratio : (T.model p).b = b
-  exponent : (T.model p).s = s
-  family : (T.model p).gaussian = false
-  admissible : (T.model p).allowed
-  relaxation : (T.model p).relaxed C.box
-  unit_pos : 0 < T.unitLength p
-  weight : (T.model p).u = b * (T.unitLength p) ^ ((b-1)*s)
-  pressure : p = (T.model p).P * T.dilation b s p
-  spacings : D.f p = T.unitLength p * (T.model p).zF ∧
-    D.a p = T.unitLength p * (T.model p).z₁ ∧
-    D.d p = T.unitLength p * Model.layer (T.model p).z₁ (T.model p).z₂
-  positive : 0 < D.f p ∧ 0 < D.a p ∧ 0 < D.d p
-  fccCell : ∃ X : Periodic, X.sites = D.F p ∧ X.volume = D.vF p
-  hcpCell : ∃ X : Periodic, X.sites = D.H p ∧ X.volume = D.vH p
-  fccCost : ∀ X : Periodic, congruent X.sites (D.F p) →
-    T.scale b s p * enthalpy (lj b s) p X = (T.model p).gF
-  hcpCost : ∀ X : Periodic, congruent X.sites (D.H p) →
-    T.scale b s p * enthalpy (lj b s) p X = (T.model p).gH
-  transport : ∀ X : Periodic, ∃ U : Periodic,
-    U.sites = (fun x : Point => (T.unitLength p)⁻¹ • x) '' X.sites ∧
-    ∀ K : Cut, K.valid C U →
-      K.excess (T.model p) = K.Y.n *
-        (T.scale b s p * enthalpy (lj b s) p X - (T.model p).best) ∧
-      (K.m = 0 → K.bad = 0 → K.M = 0 → K.Q C (T.model p) = 0 →
-        congruent X.sites (D.H p) ∨ congruent X.sites (D.F p))
 
 /-- The pressures are defined by first passage. Neither attainment of a
 crossing nor its uniqueness is part of those definitions. -/
@@ -82,10 +52,6 @@ def phaseData (b : ℝ) (D : ℝ → Branches) (T : ℝ → PathData) : Prop :=
       ∀ p : ℝ, 0 ≤ p → AtPressure b s p (D s) (T s) C ∧
         Estimates C c d B p₀ ((T s).model p)
 
-def normalizedLead (b s : ℝ) := 2*b*s/vCell
-def scaleLead (b s : ℝ) := b ^ (b/(b-1)) * ideal ^ (b*s+3)
-def pressureLead (b s : ℝ) := normalizedLead b s * scaleLead b s
-def volumeLead (b s : ℝ) := (b-1)/(2*b^2*s) * ideal ^ (-(b*s))
 def denomLead (b s : ℝ) := 2*b^2*s / (vCell*(b-1)) * ideal ^ ((b-1)*s)
 
 /-- Individual leading terms from the shell, stationarity and scaling
@@ -104,14 +70,5 @@ structure ScaleLimits (b : ℝ) (D : ℝ → Branches) (T : ℝ → PathData) : 
     ((T s).model (D s).pStar).P) atTop (𝓝 1)
   weightRatio : Tendsto (fun s => ((T s).model (D s).pAx).u /
     ((T s).model (D s).pStar).u) atTop (𝓝 b)
-
-def minimizes (b s p : ℝ) (X : Periodic) : Prop :=
-  enthalpy (lj b s) p X = bulk (lj b s) p
-
-def occurs (b s p : ℝ) (S : Set Point) : Prop :=
-  ∃ X : Periodic, X.sites = S ∧ minimizes b s p X
-
-def winners (b s p : ℝ) (S : Set Point) : Prop :=
-  occurs b s p S ∧ ∀ X : Periodic, minimizes b s p X ↔ congruent X.sites S
 
 end Crystal

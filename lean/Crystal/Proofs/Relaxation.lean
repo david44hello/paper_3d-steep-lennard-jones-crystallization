@@ -90,21 +90,6 @@ theorem exists_relaxed (ha : A.allowed) (hr : r ∈ Set.Ioo (0:ℝ) 1) :
     fun _ hz => lf (mem.mpr hz),
     fun u v hu hv => lx (show (u,v) ∈ box A r ×ˢ box A r from ⟨mem.mpr hu,mem.mpr hv⟩)⟩
 
-/-- The uniform estimate can thus be instantiated before any choices
-of relaxed spacings have been made. -/
-theorem all_parameters {b : ℝ} (hb : 1 < b) (h : uniformEstimates b) :
-    ∃ (C : Charts) (c : ℝ), C.valid ∧ 0 < c ∧
-      ∀ᶠ s : ℝ in atTop, ∀ A : Model, A.b = b → A.s = s → A.allowed →
-      ∃ L : Model, L.b = A.b ∧ L.s = A.s ∧ L.u = A.u ∧ L.gaussian = A.gaussian ∧
-        L.relaxed C.box ∧ ∀ X : Periodic, ∃ K : Cut, K.valid C X ∧ K.bound C L c := by
-  obtain ⟨C,c,hc,hc',all⟩ := Assembly.periodic b hb h
-  refine ⟨C,c,hc,hc',?_⟩
-  filter_upwards [all] with s h
-  intro A h₁ h₂ ha
-  obtain ⟨f,a,z,hr⟩ := exists_relaxed ha
-    (show C.box ∈ Set.Ioo (0:ℝ) 1 from ⟨hc.2.2.2.2.2.2.2.2.1,hc.2.2.2.2.2.2.2.2.2.1⟩)
-  exact ⟨{A with zF := f, z₁ := a, z₂ := z},rfl,rfl,rfl,rfl,hr,h _ h₁ h₂ ha hr⟩
-
 end Relaxation
 
 end Crystal

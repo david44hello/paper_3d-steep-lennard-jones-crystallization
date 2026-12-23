@@ -1,63 +1,119 @@
-# Guide to the crystallization proofs
+# What to read
 
-The library proves **conditional deductions** for four theorems. The main open step is to establish the geometric and analytic estimates for the physical potentials. In particular, the Lean proofs do not by themselves establish three-dimensional crystallization. The normalized comparison, the branch calculations and the local matching estimates have separate inputs.
+This guide explains what the Lean files prove about *3D Crystallization Proved for Steep Lennard-Jones Potentials; Pressure Flips Hexagonal Crystals to Cubic* and where to look.
 
-The main Lennard-Jones crystallization statements concern zero temperature, each fixed exponent ratio b greater than one, and sufficiently large finite real s. The threshold may depend on b. There is no conclusion for the usual 12–6 potential. Free clusters and samples in cubes need no common orientation. Defects of vanishing density are compatible with the local conclusions.
+## The short version
 
-## Where to start
+1. The main theorems are in `Crystal/Paper/Statements.lean`: Theorems 1.1, 1.2, 1.3 and 6.1. They speak about actual periodic sets of points in space with infinite pair sums, about finite clusters, and about clusters in cubes.
+2. They have published theorems of other authors as hypotheses, ten in all, and nothing else. No argument of the paper itself is assumed.
+3. To trust the result you need to read `RegistryChallenge.lean`. This one file has every definition, every hypothesis and the six statements, and it imports only Mathlib. Lean checks the rest. The definitions in the library are the same text, in `Crystal/Defs/All.lean`.
 
-Read [the 22 statements](Crystal/Paper/Statements.lean) alongside the [claim map](CLAIM_MAP.tsv). The letters split the paper's prose into separate claims. Each row gives a declaration, its hypotheses and the relevant TeX line numbers. A second group of rows lists supporting results outside the comparison targets.
+## The hypotheses
 
-The statements use intermediate hypotheses that have shorter names than the full lists of estimates. The following results show how much of each list Lean can supply. All names are in the `Crystal` namespace.
-
-| Printed claim | Entry point | What remains to supply |
+| Lean name | Source | Content |
 | --- | --- | --- |
-| 6.1 | [Reduction.uniform](Crystal/Proofs/Reduction.lean) and [Relaxation.all_parameters](Crystal/Proofs/Relaxation.lean) | Uniform cut, pruning, shell and residual estimates |
-| 1.1 | [Deductions.pressure](Crystal/Proofs/Deductions.lean), [Deductions.diagram](Crystal/Proofs/Consequences.lean) and [coexistence_cut](Crystal/Proofs/Diagram.lean) | A path of normalized relaxed models with the estimates below |
-| 1.2, free minimum and surface order | [freeSurfaceFromPhase](Crystal/Proofs/SurfaceBridge.lean) | The periodic pressure data |
-| 1.2, energy at all densities | [allDensitiesFromPhase](Crystal/Proofs/VolumePath.lean) | The same periodic pressure data |
-| 1.2, local order and fractions | [Deductions.clusters](Crystal/Proofs/Consequences.lean) | The path, a finite-neighborhood test and two local lower comparisons |
-| 1.3, periodic and unrestricted minima | [Deductions.repulsion](Crystal/Proofs/Consequences.lean) | The two normalized repulsive families |
-| 1.3, compact sets | [riesz_limit_proof](Crystal/Proofs/Riesz.lean) and [riesz_attained](Crystal/Proofs/RieszAttain.lean) | The inverse-power family and the cited transfer theorem for the limit |
+| `ScoreBound` | Hales 2005, Theorem 1.7 | The score of a decomposition star is at most 8 pt. |
+| `ScoreEquality` | Hales 2005, Theorem 1.9 | At a star with score 8 pt the near vertices form the FCC or the HCP arrangement. |
+| `ScoreContinuous` | Hales 2005, Lemma 5.9 with Definition 5.12 | The score is continuous on the space of stars. |
+| `RegionSum` | Hales 2005, Lemma 5.17 | The score is the sum of the scores of the standard regions. |
+| `QuadBound` | Hales 2005, Theorem 6.4, first sentence | A quad cluster scores at most zero. We state it only for quadrilaterals in an open half-sphere. |
+| `QuarterBound` | Hales 2005, Lemma 6.12 | A quarter in the Q-system scores at most zero. |
+| `SimplexCells` | Hales 2005, Lemma 3.28 | A point inside a simplex of the Q-system, with different distances to the four vertices, lies in the V-cell of the closest vertex. |
+| `Geo.Hales12` | Hales, arXiv:1209.6043, Theorem 1 | If every ball touches twelve others, every contact star is the one of FCC or of HCP. |
+| `Geo.Kiss12` | Schütte and van der Waerden 1953 | At most twelve unit balls that do not overlap can touch a unit ball. |
+| `RieszTransfer` | Borodachov, Hardin and Saff 2008, Theorem 1, (11) | For exponents $k > 3$ the scaled minimal Riesz energies of a compact rectifiable set with positive finite three-dimensional measure have a limit, with one constant for all these sets. |
 
-## Physical model and comparison
+Hales 2005 is *A proof of the Kepler conjecture*, Ann. of Math. 162, 1065-1185. The first seven facts are the fields of `ScoreFacts`, the next two those of `ContactFacts`. Only the Riesz part of Theorem 1.3 uses the last one.
 
-[Basic](Crystal/Defs/Basic.lean) represents a periodic set by an invertible real frame, a translated half-open cell and a nonempty finite set of representatives. The half-sum includes all nonzero translates of the same representative. [Tiling](Crystal/Proofs/Tiling.lean) sums overlaps of two fundamental domains in two ways. The energy and volume per particle agree for all presentations of the same set. [Motion](Crystal/Proofs/Motion.lean) treats every Euclidean isometry. [Cubic](Crystal/Proofs/Cubic.lean) constructs the even-sum lattice. [Hexagonal](Crystal/Proofs/Hexagonal.lean) constructs the two-layer cell and uses inversion about a midpoint to exchange its representatives.
+**How the score is defined.** The part on the packing score in `Defs/All.lean` follows Sections 2 to 5 of the source clause by clause: the Q-system, barriers and V-cells, the indexing sets, the analytic and the truncated Voronoi volumes, and the score of a star. In three places the printed text has a misprint, and the Lean definition has the corrected form.
 
-[Contacts](Crystal/Defs/Contacts.lean) defines the potential, pressure and wall scale in normalized units, the relaxation box, layer charts and the counts in the enlarged cell. The contact graph is computed on the infinite extension. A regular site has twelve neighbors. The half-directed sums count unordered edges, including those crossing cell faces. The reference length is one near defects and changes of type. Elsewhere the hexagonal basal spokes are distinguished by their nearly opposite partners. [Series](Crystal/Proofs/Series.lean) proves continuity on the box by summable domination. Both minima exist on that box for each allowed model. Uniqueness, location in the interior and the detailed expansions require further analysis.
+1. Definition 2.8, clause 5(b): the two angles belong to the quarters with the index pairs (2,4) and (4,5). The print has (2,4) and (2,5). The proof of Lemma 2.37 uses the pair that we use, and with the printed one two overlapping simplices could both belong to the Q-system, against Theorem 2.9.
+2. Formula (5.3): the first term needs the factor $t^3$. The equivalent formula (7.12) of the unabridged edition has it.
+3. Definition 5.5: the solid angle at $v$ is measured from $v$, not from the origin.
 
-Theorem 6.1 is the deduction from `uniformEstimates` in [Estimates](Crystal/Defs/Estimates.lean). [Assembly](Crystal/Proofs/Assembly.lean) combines all costs on one cut. In the transition band the wall term is favorable. Away from the band half the energy gap at losing sites pays for the disagreeing edges. [Edge.charge](Crystal/Proofs/Contacts.lean) reverses contacts across the period boundary. [Layers.identity](Crystal/Proofs/Layers.lean) derives the coefficient of the wall interaction from the graph Laplacian with an explicit error in the exceptional count.
+**Scope of the source.** Section 1.2 of the source announces that in much of what follows a star is tacitly assumed to have a score of at least 8 pt. The local statements above are printed without this condition, and we use them as printed, for all stars of saturated packings.
 
-The more detailed sufficient conditions are `Reduction.Inputs` and `Reduction.Local`. They still require a valid geometric cut, the energy saving for deleted sites, excess volume, a lower tail estimate at exceptional sites, and the comparison for the regular energy after subtraction of the ideal layer terms. The last comparison includes the cost of converting mixed cell shares to ordinary Voronoi volumes. The bounded profile on the collar, the identification of the shell contributions, smallness of the errors, the well bound and the separation of the two regimes are inputs. [Exceptional](Crystal/Proofs/Exceptional.lean) handles the two pressure ranges using contact counts. [CutSelection](Crystal/Proofs/CutSelection.lean) proves the choice of a collar from growth and transfer estimates. It does not construct the packing score, the transfers or the charts of Sections 2 and 5.
+**What is proved about the score here.** The score of a vertex depends only on its star, a fact that the source uses without stating it (`Hales/Local.lean`). The transfers of a simplex of the Q-system add up to zero, which is Lemma 5.10 of the source, printed there for the S-system (`Volume/TransferBalance.lean`). The solid angle of a nondegenerate simplex has the formula of Hales, Sphere packings I, Lemma 8.4.2 (`Volume/SolidAngleProof.lean`). From `ScoreBound`, `ScoreEquality` and `ScoreContinuous` we derive a uniform gap below 8 pt for vertices with fewer than twelve near neighbors (`Hales/Gap.lean`).
 
-## Transition, shape and leading terms
+## The definitions
 
-The proof uses one path for every pressure at a given exponent. [Deductions.path](Crystal/Proofs/Deductions.lean) requires the normalization equations, relaxed models, the comparison estimates, and local exact identification in [Patches.finiteFit](Crystal/Proofs/PurePatches.lean). The latter is a bounded geometric statement about regular stars with exact relaxed contact lengths. [Propagation](Crystal/Proofs/Propagation.lean) extends the match to the entire set using the translation periods of both models. [Physical](Crystal/Proofs/Physical.lean) evaluates the two enthalpies in physical units and transports arbitrary configurations. The [same-cut result](Crystal/Proofs/Diagram.lean) keeps deletion, exception, strain and bulk-gap costs alongside the positive contact cost. An isolated projection onto the contact term would lose that information.
+All definitions that the main theorems use are in `Defs/All.lean`, in the order of this table and with the same text as in the challenge. The other files in `Defs/` contain estimates that connect the parts of the proof. No hypothesis of a main theorem uses them.
 
-The analytic inputs include continuity of the gap and axial ratio, differentiability of scale and optimized branch values, the normalized gap profile, opposite signs for the two spacing derivatives and nearby comparisons with a fixed competitor. The two pressures are defined by infima. [Inverse](Crystal/Proofs/Inverse.lean) differentiates the scale law and proves the envelope identity. [Crossing](Crystal/Proofs/Crossing.lean) proves uniqueness and identifies the volume jump. [Signs](Crystal/Proofs/Signs.lean) supplies the endpoint and crossing signs from the shell errors.
+| Part of `Defs/All.lean` | Content | Paper |
+| --- | --- | --- |
+| Periodic sets, energies and the two crystals | Potentials, periodic sets, energy, enthalpy and its infimum, the crystals as functions of the pressure | 1 |
+| Normalized models, charts and cuts | The interaction in units of the contact length, charts to close packings, cuts of a periodic set, the volume bound and the quantitative inequality | 3, 5, 6 |
+| Physical pressure | The change of units, the leading terms, minimizers | 1, 3 |
+| Finite clusters, cubes, local order and the Riesz energy | Clusters in space and in cubes, local order, the lever rule, minimal Riesz energies | 1, 7 |
+| The packing score | Hales's score of a packing and the cited facts about it | 5 |
+| Packings with twelve contacts | The contact stars of the two crystals and the cited facts about them | 2 |
+| The hypotheses, the main theorems | `ScoreFacts`, `ContactFacts` and `RieszTransfer`, and the structures `PhaseDiagram` and `Clusters` with the conclusions of Theorems 1.1 and 1.2 | 1 |
 
-[ShellLimit](Crystal/Proofs/ShellLimit.lean) assumes three uniform estimates, for the gap, the spacing difference and the derivative of the gap in the normalized weight. It recovers the weight ratios at both crossings. [ScaleTerms](Crystal/Proofs/ScaleTerms.lean) supplies all seven intermediate limits in `ScaleLimits`. [Asymptotic](Crystal/Proofs/Asymptotic.lean) gives both equivalents in (3.6) and the limit in (3.8), with the relative jump measured against the cubic volume.
+Some conventions. The energy of a periodic set is half the sum over ordered pairs, per particle. The enthalpy adds the pressure times the volume per particle. HCP has two free spacings: the basal spacing $a$ and the layer separation $d$. Congruence allows reflections. "For all large $s$" is an eventual statement, so the threshold may depend on the parameters that are fixed before it ($b$, for the Gaussian $\alpha$, in Theorem 6.1 also $K_0$) and on nothing else.
 
-## Free and confined samples
+## The main theorems
 
-[Minima](Crystal/Proofs/Minima.lean) proves free attainment at every positive exponent and every population without the periodic comparison. [Compression](Crystal/Proofs/Compression.lean) removes uncovered intervals along each coordinate. Short distances are unchanged and a shortened distance stays at least one, so the energy cannot increase. Compactness then applies to separated tuples.
+| Paper | Lean, in `Paper/Statements.lean` |
+| --- | --- |
+| Theorem 1.1 | `theorem_1_1`, with the structure `PhaseDiagram` |
+| Theorem 1.2 | `theorem_1_2`, with the structure `Clusters` |
+| Theorem 1.3 | `theorem_1_3_gaussian`, `theorem_1_3_power`, `theorem_1_3_riesz` |
+| Theorem 6.1 | `theorem_6_1`, with the definition `periodicBound`. The same cut satisfies the volume bound (5.1), `Cut.localized`, and the inequality (6.1), `Cut.bound` |
 
-The lower surface estimate uses [three projections](Crystal/Proofs/Projection.lean) and a [covering argument](Crystal/Proofs/Covering.lean) in place of the isoperimetric inequality. In an isolated retained copy the population to the power two thirds is at most 121 times the exceptional count. [SurfaceLower](Crystal/Proofs/SurfaceLower.lean) accounts for all copies in the enlarged cell. For the upper bound [LostPairs](Crystal/Proofs/LostPairs.lean) sums the first moment of the omitted interactions. [Trimming](Crystal/Proofs/Trimming.lean) removes excess particles by averaging.
+`theorem_1_2` repeats the conclusions of Theorem 1.1, so both theorems hold for the same family of crystals. `PhaseDiagram.interface` is the quantitative bound at the transition pressure: the constant $c J$ is the price of one contact between the two structures.
 
-[Slabs](Crystal/Proofs/Slabs.lean) realizes exact populations using slightly contracted patterns, separated by gaps. [BoxPadding](Crystal/Proofs/BoxPadding.lean) controls the reverse comparison by periodic repetition. [VolumePath](Crystal/Proofs/VolumePath.lean) obtains continuity of the winning volumes from stationarity under dilation, continuity of the axial ratio and convergence of the stretched crystal sums. [BoxSupport](Crystal/Proofs/BoxSupport.lean) assembles the supporting lines, including the mixture interval and the range with vacuum.
+The numbered lemmas and propositions are restated in `Paper/Lemmas.lean`. `Paper/WellDefined.lean` shows that the infinite sums in the statements converge, since Lean gives the value zero to a divergent sum. `CLAIM_MAP.tsv` lists every claim with its Lean name.
 
-For local order, [Neighborhood](Crystal/Proofs/Neighborhood.lean) assumes a finite matching test when every nearby site has low defect cost. [Affected](Crystal/Proofs/Affected.lean) bounds the number of retained roots affected by one bad site. [ProjectionLink](Crystal/Proofs/ProjectionLink.lean) passes to the original finite samples. [Classification](Crystal/Proofs/Classification.lean) chooses a single classification valid for all fixed radii and tolerances. At coexistence it requires separate local comparisons for energy and occupied volume with uniformly bounded losses. Constructing those shares and proving the matching test are open steps. [Local](Crystal/Proofs/Local.lean) uses positive pressure to force the mixture volume and both particle fractions.
+## How the proofs are organized
 
-## Repulsion and the compact-set constant
+| Paper | Folders |
+| --- | --- |
+| Section 2, geometry of close-packed patches | `Geo`, `Cells`, `Paths` |
+| Section 3, the pure crystals and the pressure | `Branch`, `Pure`, `Main/Branches*.lean` |
+| Section 4, selection among stackings | `Regular`, `Tail`, `Patch` |
+| Section 5, the volume cost of defects | `Hales`, `Volume`, `Cut/Volume*.lean` |
+| Section 6, the enthalpy inequality | `Cut`, `Main/Assembly.lean` |
+| Section 7, free boundaries, cubes, fractions | `Proofs`, `Limits`, `Main/ExactFit*.lean`, `Main/NearFit*.lean` |
+| Theorem 1.3 | `Main/Repulsive*.lean`, `Proofs/Riesz*.lean`, `Proofs/Gaussian*.lean` |
 
-The direct comparison statements take `RepulsiveInputs` through `powerData` and `gaussianData`. This includes the stronger supporting-pressure inequality and its equality case. [Normalized](Crystal/Proofs/Normalized.lean) and [Families](Crystal/Proofs/Families.lean) derive that comparison from the normalized cut, the strict branch gap and geometric identification. The sufficient hypotheses `Deductions.pure` still require the relaxed branches, ideal shell and relaxation-saving bounds, finite patch identification, the estimates for the cut and continuity of the Gaussian spacing. The Gaussian parameter runs through a full ray. The power result uses a fixed exponent ratio of two and the zero-weight endpoint.
+## The proofs in outline
 
-[PositiveLimit](Crystal/Proofs/PositiveLimit.lean) controls interactions between padded copies. The Gaussian proof in [GaussianMinimum](Crystal/Proofs/GaussianMinimum.lean) excludes collisions by averaging over a finite grid at sufficiently low density. The compact Riesz problem uses ordered pairs. Dilating the unit cube by the cube root of the population identifies the unit-cube constant with twice the FCC energy per particle at unit specific volume.
+1. **The cut (Section 6).** From any periodic set one removes points that are too close together, fills holes to get a saturated packing, and calls a site regular if a large neighborhood looks like a close packing (`Cut`). By compactness and the theorem on twelve contacts this holds at every site if all sites within a large fixed distance have twelve contacts (`Geo/FixedCharts.lean`).
+2. **Defects cost volume (Section 5).** Where the packing is not regular, the score bound and its gap give more volume per site than in a crystal. The score moves volume between neighboring sites. On regular sites these transfers are bounded by the local excess of volume, so the bound can be localized (`Volume/FluxBound.lean`, `Cut/VolumeCut.lean`).
+3. **Regular sites (Section 4).** The energy and the volume of the regular sites are written as sums over contacts and cells. The linear terms in the contact lengths cancel for every stacking, and the quadratic part is positive (`Patch/Energy.lean`). What remains is the interaction at the distances $\sqrt{8/3}$ and $\sqrt 6$, counted by the types of the layers, and a tail (`Regular/StackingIdentity.lean`).
+4. **The tail (Section 4).** The tail is cut into dyadic pieces. In a graph ball around a site every long distance is expressed, to first order, by the contact lengths along paths. For the relaxed crystals the coefficients of the near part and of the tail add up to zero on each contact, so only an error remains that is small compared with the interaction at $\sqrt 6$ (`Tail/TailSum.lean`, `Tail/Cancel.lean`, `Patch/Residual.lean`).
+5. **The two crystals (Section 3).** Near the unit crystal each normalized enthalpy has one minimizer, which is differentiable in the weight $u$ of the attraction. The difference of the two minimal normalized enthalpies is monotone in $u$ and vanishes once (`Pure/Crossing.lean`). The pressure is a decreasing function of $u$.
+6. **Clusters (Section 7).** Boxes and padding compare a finite cluster with a periodic set. The quantitative inequality gives the surface term, the local order and the lever rule (`Proofs`, `Main/NearFit.lean`).
 
-The separate premise `bhsTransfer` in [Limits](Crystal/Defs/Limits.lean) is the unweighted three-dimensional case of Borodachov, Hardin and Saff, *Asymptotics for discrete weighted minimal Riesz energy problems on rectifiable sets*, Theorem 1, equation (11). It transfers an unspecified unit-cube constant to a compact Lipschitz image of a bounded set, with positive finite three-dimensional Hausdorff measure. The factor π/6 converts the raw cubed-diameter convention to ordinary volume on three-planes. The cited premise contains no FCC value. The infimum is attained independently of this premise.
+## Where the Lean proof differs from the paper
 
-## Checks
+1. Section 2, Lemma 2.1: the limit configuration is a limit along an ultrafilter, not along a diagonal subsequence (`Geo/UltraLimits.lean`, `Geo/FixedCharts.lean`). Stars and cells are checked in integer coordinates (`Geo/CellList.lean`). Extra sites are excluded because every point has distance less than one from a layer site (`Geo/AllLayers.lean`).
+2. Section 2, Lemma 2.2: the inverse function theorem is used for the length coordinates of one cell only (`Tail/CellCoordinates.lean`). Patches are treated as one framework, with a uniform linear estimate and the Cayley transform (`Cells/LinearRigidity.lean`, `Cells/Rigidity.lean`).
+3. Section 2, Lemma 2.3: the actual cells cover a ball because every inner facet has a cell on its other side (`Cells/NoHoles.lean`, `Cells/ChartCover.lean`). No Lipschitz extension of the displacement is used.
+4. Section 2, Lemma 2.3: the shares are compared by a homothety, not by the volumes swept by moving planes (`Cells/ShareLipschitz.lean`). The differentials come from determinant formulas for the volumes (`Tail/CellModels.lean`).
+5. Section 2.1, Lemma 2.4: the invariant coefficients are those with the least sum of squares, not an average over the stabilizer (`Paths/Coefficients.lean`).
+6. Section 3.2, repulsive interactions: a pure power is treated with exponent ratio two and weight zero (`Main/RepulsiveBranch.lean`, `Proofs/Families.lean`). The Gaussian spacing is continuous by quadratic growth and a change of the unit of length (`Main/RepulsiveContinuity.lean`).
+7. Section 4.1, formula (4.3): the difference of the site sums is a sum over ordered contacts, and the two directions of a contact add up to the wall term (`Regular/StackingIdentity.lean`).
+8. Sections 4 to 6: the volume bound is first proved with ordinary Voronoi volumes at the regular sites (`Cut/VolumeCut.lean`). For Theorem 6.1 they are compared with the equal shares `V_i` of the printed bound (5.1) (`Patch/EnergyShares.lean`, `Patch/BridgeShares.lean`).
+9. Section 5.1: four facts are proved, not cited: the partition into V-cells (`Volume/Partition.lean`), the zero sum of the transfers of a simplex (`Volume/TransferBalance.lean`), the formula for the solid angle of a simplex (`Volume/SolidAngleProof.lean`), and that a score depends only on the star (`Hales/Local.lean`).
+10. Section 5.1, formula (5.3): on an accurate patch each region at the center is a triangle or a quadrilateral (`Volume/Quad.lean`). Only the bound for quad clusters is cited, in place of Lemmas 6.10 and 6.28 of Hales. The regions are not counted: a contact triangle that is not a region only helps (`Volume/Radial.lean`).
+11. Section 5.1, formula (5.3): the derivative of the compression is computed directly, without the argument by symmetry and dilation (`Volume/CompressionCalculus.lean`).
+12. Section 5.1, item 1: transfers are bounded below by a homothety for tetrahedra and by the sign of the score for quarters. The zero sum gives the upper bound (`Volume/SharesTransfer.lean`, `Volume/QuarterTransfer.lean`).
+13. Section 5.1, item 2: a barrier has at most one edge longer than 2.51 (for balls of radius one), by its definition. The ideal shapes of barriers are not needed (`Volume/ReassignedCrossing.lean`).
+14. Section 5.2, Lemma 5.2: there is no averaging over periods, because the whole construction commutes with translations (`Volume/Translation.lean`).
+15. Section 5.3: the cut runs through the middle of a layer with small growth (`Cut/VolumeCut.lean`).
+16. Section 6, pruning: the energy of the deleted sites is bounded by removing one site at a time, always one with the most deleted sites within distance 1/2. There is no limit over unions of period cells (`Cut/PrunePairs.lean`).
+17. Section 6, equality: exact patches of a fixed size determine the configuration, since two periodic models that agree on a large ball coincide (`Proofs/Propagation.lean`, `Proofs/PurePatches.lean`). Lemma 2.4 on arbitrarily large balls is not needed.
+18. Section 7.1, lower bound: the number of deficient sites is bounded below by the three coordinate projections, not by the isoperimetric inequality (`Proofs/Exposed.lean`, `Proofs/Projection.lean`).
+19. Section 7.1, minimum: coordinate gaps are removed, which bounds the diameter of a cluster of low energy. Subadditivity is not used (`Proofs/Compression.lean`, `Proofs/FreeBounds.lean`).
+20. Section 7.1, upper bound: the trial cluster is a block of period cells, not a cube. Excess points are removed one at a time by an averaging argument (`Proofs/Blocks.lean`, `Proofs/Trimming.lean`).
+21. Section 7.2, two-power interaction: the slabs are filled with slightly contracted finite patterns, and the slabs have a gap of constant width. No average over translations is needed (`Proofs/Pattern.lean`, `Proofs/Fractions.lean`, `Proofs/Slabs.lean`).
+22. Section 7.2, two-power interaction: the winning specific volumes are continuous by stationarity under dilation and continuity of the axial ratio (`Proofs/DilationRoot.lean`, `Proofs/VolumePath.lean`).
+23. Section 7.2, repulsive interactions: the padding is the square root of the side for all exponents (`Proofs/PositiveLimit.lean`). The trial state is one contracted FCC crystal (`Proofs/PositiveUpper.lean`).
+24. Section 7.2, Gaussian: a coinciding particle is moved to a point of a finite grid, not to a uniform random point (`Proofs/GaussianMove.lean`).
+25. Section 7.3: one classification serves all radii and tolerances, and the phase fractions converge without passing to subsequences (`Proofs/Classification.lean`, `Proofs/Local.lean`).
+26. Section 7.3: the energy at coexistence is bounded below without pruning. Unmatched sites are controlled by the periodic bound at pressure zero (`Limits/Shares.lean`).
 
-[The verification command](README.md) builds the library, checks the frozen inputs and reproduces [the axiom audit](AUDIT.md). [PrintAxioms](PrintAxioms.lean) prints the types and kernel axioms of ten representative main statements. The full audit probes all 60 mapped declarations. The [comparison](../comparator/README.md) covers the 22 main statements. The other 38 declarations in the audit are supporting results. The permitted kernel axioms do not discharge any mathematical hypotheses.
+None of these changes a statement of the main theorems.
 
-Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0. See [LICENSE](../LICENSE).
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE`.

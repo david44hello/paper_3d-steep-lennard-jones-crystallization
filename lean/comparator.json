@@ -1,0 +1,19 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "Crystal.Main.theorem_1_1",
+    "Crystal.Main.theorem_1_2",
+    "Crystal.Main.theorem_1_3_gaussian",
+    "Crystal.Main.theorem_1_3_power",
+    "Crystal.Main.theorem_1_3_riesz",
+    "Crystal.Main.theorem_6_1"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

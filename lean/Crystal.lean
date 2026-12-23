@@ -2,4 +2,5 @@
 module
 
 public import Crystal.Paper.Statements
-public import Crystal.Proofs.Consequences
+public import Crystal.Paper.Lemmas
+public import Crystal.Paper.WellDefined

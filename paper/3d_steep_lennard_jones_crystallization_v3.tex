@@ -1,0 +1,1557 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor,eso-pic,xurl}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={3D Crystallization Proved for Steep Lennard-Jones Potentials; Pressure Flips Hexagonal Crystals to Cubic},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+
+\title[3D Steep Lennard-Jones Crystallization and HCP-to-FCC Transition]{3D Crystallization Proved for Steep Lennard-Jones Potentials; Pressure Flips Hexagonal Crystals to Cubic}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B26, 82D25; Secondary 52C17, 82B21}
+\keywords{crystallization, Lennard-Jones potential, hexagonal close packing, face-centered cubic lattice, first-order phase transition, Gaussian core model, hypersingular Riesz energy}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25432982}{December 20, 2026, 00:25 UTC}\footnotemark[1]\;\textperiodcentered\;\href{https://mathpreprints.org/KCQDP.UZVMJ}{mathpreprints.org/KCQDP.UZVMJ}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We determine the zero-temperature phase diagram of identical particles in three dimensions interacting by the untruncated pair potential $r^{-bs}-b r^{-s}$, for each fixed $b>1$ and all sufficiently large finite $s$. Among periodic configurations with arbitrary cell and basis, the unique enthalpy minimizer up to isometry changes from axially relaxed hexagonal close packing to the face-centered cubic lattice at a single positive pressure. Exactly these two crystals minimize at the transition. We compute the leading transition pressure and volume jump, prove a positive cost for interfaces between the two local structures, and show that the hexagonal axial ratio passes through its ideal value strictly before the transition. For arbitrary configurations we obtain the thermodynamic energy at every density, the local phase fractions at coexistence and a positive correction of order $N^{2/3}$ to the bulk energy of free $N$-particle clusters. For the Gaussian core model at sufficiently low density and for inverse powers with sufficiently large exponent we prove face-centered cubic optimality, giving the sharp hypersingular Riesz energy constant on compact three-dimensional rectifiable sets. The proof localizes the sphere-packing score across irregular regions and compares two successive exponentially small energy differences among close packings without assuming a global stacking direction.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{Public chronology (UTC; \href{https://mathpreprints.org/KCQDP.UZVMJ}{mathpreprints.org/KCQDP.UZVMJ} and \href{https://github.com/david44hello/paper_3d-steep-lennard-jones-crystallization/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-20, 00:25 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25432982}{doi:10.5281/zenodo.25432982} (latest \href{https://doi.org/10.5281/zenodo.25432981}{25432981}) \textperiodcentered{} \href{https://github.com/david44hello/paper_3d-steep-lennard-jones-crystallization/tree/v1}{GitHub v1}
+\item \textbf{2026-12-20, 02:20 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25435667}{doi:10.5281/zenodo.25435667} \textperiodcentered{} \href{https://github.com/david44hello/paper_3d-steep-lennard-jones-crystallization/tree/v2}{GitHub v2}
+\item \textbf{2026-12-23, 03:35 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25550593}{doi:10.5281/zenodo.25550593} \textperiodcentered{} \href{https://github.com/david44hello/paper_3d-steep-lennard-jones-crystallization/tree/v3}{GitHub v3}
+\end{itemize}}
+\footnotetext[2]{Lean~4 source: \url{https://github.com/david44hello/paper_3d-steep-lennard-jones-crystallization/tree/v3/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; Palomar entry: \url{https://palomar-registry.org/entry?id=PALOMAR-2026-12-22-000203&version=1}). All 6 checked statements (Theorems~\ref{thm:phase}, \ref{thm:free} and~\ref{main:quant}, and Theorem~\ref{thm:rep} in three parts, for the Gaussian, for inverse powers and for rectifiable sets) are proved from cited theorems of other authors (seven facts about the packing score in the proof of the Kepler conjecture~\cite{Hales05}, the theorem on packings in which every ball touches twelve others~\cite{Hales12}, the kissing number in dimension three, and for the rectifiable sets also Theorem~1 of~\cite{BHS}) passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Three misprints in the definitions of~\cite{Hales05} are corrected in Lean and listed in the guide.}
+
+\section{Introduction and results}
+In three dimensions one can stack triangular layers in infinitely many
+ways without changing the packing fraction or the number of nearest
+neighbors. The first two distance shells also have the same populations.
+Can the tail of a two-body interaction select a unique structure even
+when the particles are free to move off the layers? Our results are as
+follows.
+\begin{itemize}
+\item For steep Lennard-Jones interactions we prove a single transition
+from hexagonal close packing (HCP) to face-centered cubic packing (FCC)
+as pressure increases. We determine the jump in volume and the change
+of shape within the hexagonal phase.
+\item We determine the energy at every density, the price of a change
+of local structure, and the order of the surface contribution in free space.
+\item We prove the low-density FCC prediction for the Gaussian core model
+and compute the large-exponent Riesz constant in dimension three.
+\end{itemize}
+
+For a radial interaction $\Phi$ the energy of a finite set is the sum
+of $\Phi(|x-y|)$ over unordered pairs of distinct sites. For a nonempty
+simple periodic set $X\subset\mathbb R^3$ with a positive finite number $N$ of sites in a half-open
+fundamental cell $\Omega$ of a full-rank period lattice, define the
+energy and volume per particle by
+\[
+ e_\Phi(X)=\frac1{2N}\sum_{x\in X\cap\Omega}
+       \sum_{y\in X\setminus\{x\}}\Phi(|x-y|),
+ \qquad V(X)=|\Omega|/N .
+\]
+The pressure $p$ contributes $p V(X)$ to the enthalpy per particle.
+For $b>1$ consider
+\[
+ \Phi(r)=r^{-bs}-b r^{-s},\qquad
+ h(p)=\inf_X\big(e_\Phi(X)+pV(X)\big),\quad p\ge0.
+\]
+There are no restrictions on the periods or number of particles per
+cell. HCP below means the two-layer structure with independent basal
+spacing and layer separation. Its axial ratio is twice the layer
+separation divided by the basal spacing. All uniqueness statements
+allow rigid motions, including reflections.
+
+\begin{theorem}[Pressure phase diagram]\label{thm:phase}
+For each fixed $b>1$ and every sufficiently large finite $s$ there
+exists $p_*>0$ such that $h(p)$ is attained precisely by the following
+crystals with their optimized spacings:
+\begin{itemize}
+\item the HCP crystal for $0\le p<p_*$,
+\item both the HCP crystal and the FCC lattice for $p=p_*$,
+\item the FCC lattice for $p>p_*$.
+\end{itemize}
+At coexistence the FCC volume per particle is strictly smaller.
+The HCP axial ratio increases strictly and crosses the ideal ratio
+$\sqrt{8/3}$ once at $p_{\rm ax}\in(0,p_*)$.
+The leading asymptotics are given in \eqref{ph:jump} and \eqref{ph:axis}.
+Theorem~\ref{main:quant} gives the quantitative bound for arbitrary
+periods, including a positive cost per contact joining different
+regular star types at coexistence.
+\end{theorem}
+
+\begin{theorem}[Unrestricted clusters]\label{thm:free}
+Under the same assumptions, for $N\to\infty$ the minimum energy of
+$N$ particles in free space is
+\[
+ N h(0)+\Theta_{b,s}(N^{2/3}),
+\]
+where the correction is between two strictly positive multiples of
+$N^{2/3}$. In cubes of volume $Nw+o(N)$ with $0<w<\infty$ the minimum
+energy per particle, with free boundaries, tends to
+\[
+ \sup_{p\ge0}\{h(p)-p w\}.
+\]
+In particular the energy interpolates linearly between the two
+coexisting specific volumes and equals $h(0)$ at and above the
+zero-pressure HCP volume. In any asymptotically minimizing sequence,
+a uniformly sampled particle sees a winning crystal locally, up to
+rigid motion. At coexistence the particle fractions obey the lever rule
+in Section~\ref{sec:limits}.
+\end{theorem}
+
+Here local convergence means matching on every fixed observation ball,
+with displacement tending to zero in probability and the matching
+covering all sites in the ball on either side. The match may extend
+just beyond the ball. In a free cluster there is only the zero-pressure
+crystal. We make no claim of a single orientation for all particles,
+nor do we claim a threshold small enough for the usual $12$--$6$ interaction.
+
+\begin{theorem}[Repulsion]\label{thm:rep}
+For $e^{-\alpha r^2}$ with $\alpha>0$ at sufficiently low positive
+density depending on $\alpha$, and for $r^{-k}$ at every positive
+density for all sufficiently large $k$, FCC is the unique periodic
+energy minimizer at the prescribed density. Its energy per particle
+is the unrestricted thermodynamic minimum in cubes at that density.
+Let $\Lambda_1$ be FCC scaled to covolume one and write
+$\zeta_{\rm FCC}(k)=\sum_{x\in\Lambda_1\setminus\{0\}} |x|^{-k}$.
+Then for every compact (in particular closed) $3$-rectifiable
+set $A$ in Euclidean space with $0<\mathcal H^3(A)<\infty$,
+\[
+ \lim_{N\to\infty}N^{-1-k/3}
+ \min_{\substack{x_1,\ldots,x_N\in A\\x_i\ne x_j\ (i\ne j)}}
+ \sum_{i\ne j}|x_i-x_j|^{-k}
+ =\frac{\zeta_{\rm FCC}(k)}{\mathcal H^3(A)^{k/3}} .
+\]
+Here rectifiable means a Lipschitz image of a bounded subset of
+$\mathbb R^3$, and $\mathcal H^3$ agrees with volume on three-planes.
+\end{theorem}
+
+\subsection{Context and method}
+Flatley and Theil \cite[Theorem~1.1]{FT} obtained three-dimensional
+FCC crystallization for a class of interactions including a three-body
+term. They left the pure pair case open and pointed out
+the obstruction to a single-parameter HCP comparison.
+Lattice and HCP energies were studied by B\'etermin, \v Samaj and
+Trav\v enec \cite{BST}. The importance of the interaction tail is
+illustrated by the truncated-potential comparisons in \cite{Partay}.
+For recent studies of the pressure-dependent transition path and
+of periodic Barlow sequences see \cite{Maltby,Barlow}. Those comparisons
+motivate the question of excluding arbitrary competing configurations.
+The low-density Gaussian prediction appears in \cite{TS,CKS}.
+Our Riesz result attains the lattice bound of
+\cite[Proposition~1]{Sphere} in dimension three for sufficiently
+large exponents.
+
+We use Hales's characterization of the maximizing decomposition stars
+and his classification of twelve-contact packings. An adaptive cut and growing-chart path estimates, related in spirit to the
+four-dimensional single-type steep-force analysis of \cite{Goel4D},
+allow us to use the sphere-packing score where defects occur and
+ordinary cell volumes elsewhere. On the regular portion, a common
+linear stress cancels for every stacking. The next two comparisons
+involve the distance across two layers and the distance across three
+layers. A contact-graph identity counts their contributions even when
+the preferred layer direction changes. The three-layer term stabilizes
+the two pure phases at their crossing. Controlling the infinite tail
+then requires estimates about the \emph{relaxed} crystals, since even
+an exponentially small error per particle in a pure region could mask an
+isolated stacking fault. We obtain that control by growing charts of
+rigid cells and canceling the exact first variations by contact orbit.
+
+All estimates are for fixed $b$ with $s$ sufficiently large. Constants
+can depend on $b$ and on fixed geometric tolerances, and may change
+between occurrences. The notation $O$ and $o$ in the interaction
+estimates is uniform in the normalized pressure parameter.
+\section{Geometry of close-packed patches}\label{sec:geometry}
+
+We normalize the ideal contact length to one. In a horizontal plane put
+\[
+ A=\mathbb Z e+\mathbb Z d,\qquad
+ |e|=|d|=|e-d|=1,\qquad
+ w=(e+d)/3,\qquad a_0=\sqrt{2/3}.
+\]
+A Barlow packing has layers $A+\sigma_i w$ at heights $ia_0$, where
+$\sigma_i\in\mathbb Z/3$ and adjacent letters differ. Each contact star consists
+of a regular hexagon in the central layer and one triangle on each side.
+The two triangles have identical projections in a hexagonal star (type H)
+and opposite projections in a cubic star (type F). The respective constant-type
+packings are HCP and FCC. In H precisely the six planar contacts have antipodes,
+and in F all twelve do. The next possible distance after one is $\sqrt2$.
+All comparisons by rigid motions allow reflections.
+
+\begin{lemma}[Fixed charts]\label{geo:fixed}
+For any fixed $r>0$ and $0<\epsilon<1$ there are $L>r+2$ and $\delta>0$
+with the following property. Suppose the separation is at least $1-\delta$
+and every point within $L$ of a specified site has twelve neighbours at
+distance at most $1+\delta$. After a rigid motion about the specified site
+there is a matching to a Barlow packing, with displacement at most $\epsilon$,
+containing all points within $r$ on both sides and using points within $r+1$.
+In the interior of such charts with sufficiently small tolerance, distances
+less than $1.1$ identify the contacts. The contact stars, their H or F types,
+and the tetrahedral and octahedral cells described below agree on overlaps
+where their fixed neighbourhoods are visible.
+\end{lemma}
+
+\begin{proof}
+Otherwise let $L$ tend to infinity and $\delta$ to zero, translating the
+specified site to the origin. Uniform separation gives a locally convergent
+subsequence by compactness on bounded sets and a diagonal extraction.
+Each limiting point has twelve distinct unit neighbours, and no more by
+the three-dimensional kissing number. By \cite[Theorem~1]{Hales12},
+with lengths doubled, every limiting star has the H or F pattern.
+The argument below shows directly that this forces a packing of
+hexagonal layers as above. Match inside a radius strictly between $r$ and $r+1$
+avoiding all limiting sites on its boundary. This gives the contradiction.
+
+Here are details of the passage from the two allowed stars to layers.
+In an H star each basal contact belongs to a unit triangle through the centre
+with two common neighbours of its three vertices. Such triangles occur only
+in H stars and only in their basal planes. Indeed, on the twelve neighbours
+each edge of the F polyhedron belongs to one triangular face. In H, alternate
+edges of the hexagon belong to two triangular faces, the others to none,
+and each remaining edge to one. These counts follow by joining the vertices
+of the two outer triangles to the endpoints of the hexagon edges above or
+below which they lie. Thus the same basal plane of H stars propagates to all
+six neighbours and then to an entire layer. Given a complete layer, its six
+planar neighbours at each site form a horizontal hexagon even at F sites.
+The three neighbours above the site must occupy one of the two sets of
+alternate triangle centres. Adjacent sites must choose consistently, since
+opposite choices put two sites above the common edge at distance $1/\sqrt3$.
+This gives the next complete layer, and we repeat in both directions.
+If every star is F, its orientation propagates across an edge by the reverse
+contact and the four common neighbours. In the model of signed coordinate
+permutations of $(1,1,0)/\sqrt2$, the four neighbours adjoining a given
+direction project onto a non-square rectangle perpendicular to it. Its two
+reflections in the symmetry axes extend to the whole star by swapping the
+first two coordinates and reversing the third in adapted axes. Thus the
+propagation gives one FCC lattice. In either case the covering radius is
+at most $1/\sqrt2$ by the cells below, so there are no extra sites.
+
+Between two consecutive layers the elementary triangles capped by an
+opposite vertex give regular tetrahedra. The two uncapped triangles facing
+each other give a regular octahedron. These are empty-sphere cells with no
+extra sites on their circumspheres. In fact for either cell the mean squared
+distance of any point of its closed circumball to the vertices is at most
+twice the squared circumradius, hence at most one. Equality in all the
+separation inequalities would require a point equidistant from the vertices,
+thus the centre itself, which is too close. Consequently these are full
+Delaunay cells with disjoint interiors. Per planar fundamental domain of
+the slab there are two tetrahedra and one octahedron, of respective individual
+volumes $V_t=\sqrt2/12$ and $V_o=\sqrt2/3$. They fill the slab since
+$2V_t+V_o=(\sqrt3/2)a_0=1/\sqrt2$.
+
+There are eight tetrahedra and six octahedra at a vertex, and two cells of
+each type at an edge. Indeed each basal edge belongs to one of each type
+on each side. At a sloping edge each endpoint caps one triangle in the
+opposite layer, and the two other cells are octahedra. Equivalently one can
+count these incidences by the threefold symmetry in each slab. The pairs at
+distance $\sqrt2$ are exactly the three opposite pairs of each octahedron,
+each counted once. Only consecutive layers qualify, and the three sites
+in the adjacent layer at horizontal distance $2/\sqrt3$ are precisely those
+opposite vertices.
+
+These incidences are visible from the distance patterns on a fixed collar.
+Any regular unit tetrahedron or octahedron there must be one of the cells
+by the same empty-sphere argument. On a fixed radius there are only finitely
+many ideal patterns up to isometry. Thus for sufficiently small tolerance
+their contact, type and cell identifications agree wherever both charts
+contain the relevant collar. The six antipodal directions in H also
+distinguish basal from sloping edges. If all sites in a large enough fixed
+collar have the same type, the inner chart is a patch of the corresponding
+pure packing, since all layers meeting the inner ball have the same
+letter recurrence.
+\end{proof}
+
+\begin{lemma}[Cell coordinates]\label{geo:cell}
+Near a regular tetrahedron or octahedron the edge lengths are smooth local
+coordinates modulo rigid motions. On a fixed face-connected union of such
+cells in a chart, the maximum vertex error after alignment is at most a
+constant times the maximum absolute edge-length error. The analogous
+linear estimate holds for infinitesimal displacements modulo infinitesimal
+rigid motions. These estimates are uniform for small changes of the
+reference, including independent changes of basal and sloping contact
+lengths in HCP.
+\end{lemma}
+
+\begin{proof}
+For a tetrahedron use the Gram matrix of three edges at a vertex. For an
+octahedron rescale its vertices to $\pm e_i$ in orthonormal coordinates
+and write their velocities as $u_i\pm v_i$. Vanishing edge variations say
+\[
+ (\sigma e_i-\tau e_j)\cdot(u_i-u_j+\sigma v_i-\tau v_j)=0
+ \qquad(i\ne j,\ \sigma,\tau\in\{1,-1\}).
+\]
+The two single-sign coefficients make $u_i$ and $u_j$ agree in coordinates
+$i,j$, so all $u_i$ coincide. The constant coefficients make every pairwise
+sum of diagonal entries of the matrix with columns $v_i$ zero. The mixed
+coefficients then give a skew matrix. Thus the kernel consists precisely
+of infinitesimal rigid motions. Fixing a frame by a triangular face leaves
+twelve parameters for twelve lengths. Apply the inverse function theorem.
+For adjacent cells the two aligned motions differ by at most a constant
+times the length error on the three noncollinear common vertices. This
+controls the relative rotation and translation in a frame based at the
+face. The side of the face is fixed by the initial chart. For velocities
+the same argument uses skew matrices. Propagation along finitely many faces
+gives both assertions, uniformly by continuity. In applying this lemma to a
+star we always include its full incident cells.
+\end{proof}
+
+\begin{lemma}[Volume shares and derivatives]\label{geo:volume}
+In the interior of a sufficiently accurate chart the actual convex cells
+tile space locally. A site's Voronoi cell lies in the union of its incident
+cells and each physical cell $C$ is partitioned up to null sets by the
+Voronoi cells of its vertices. Write $k_C$ for the number of vertices,
+$m_C$ for the number of edges and $l_e$ for the actual length of an edge.
+The volume $v_i(C)$ assigned to any incident vertex satisfies
+\[
+ \left|v_i(C)-|C|/k_C\right|
+ \le C_0\max_{e\subset C}|l_e-1|.
+\]
+At the ideal reference the differentials of volume and of the sum of the
+three opposite lengths in an octahedron are respectively
+\[
+ \frac{3V_C}{m_C}\sum_{e\subset C}dl_e,\qquad
+ \frac{\sqrt2}{4}\sum_{e\subset C}dl_e,
+\]
+where $V_C$ is the ideal cell volume.
+\end{lemma}
+
+\begin{proof}
+Triangulate each reference octahedron along a diagonal. Extend the matched
+vertex displacements affinely on these simplices, assigning zero displacement
+to all remaining reference vertices beyond a surrounding collar. This gives
+a compactly supported Lipschitz displacement of norm $O(\epsilon)$ in
+the Lipschitz seminorm, by the finite list of simplex shapes. Adding it
+to the identity gives a bijection by contraction. The octahedra remain
+convex with the same triangular faces by strict supporting inequalities.
+
+The ideal Voronoi outer radius is at most $1/\sqrt2$. In fact the convex
+hull of the twelve contact directions has eight triangular and six square
+faces at plane distances $\sqrt{2/3}$ and $1/\sqrt2$, as seen in the
+layer coordinates. Thus its support in every unit direction is at least
+$1/\sqrt2$, and the twelve bisectors alone give the bound. Each incident
+cell has its nonincident face planes at distance $\sqrt{2/3}$ from the site.
+The strict margin persists for small perturbations. More quantitatively the
+outer radius is at most $1/\sqrt2+O(E)$ with $E$ the largest absolute
+edge error on the incident cells, by Lemma~\ref{geo:cell}.
+
+For the converse consider a point $x=\sum_i w_i x_i$ expressed as a convex
+combination of the vertices of a reference cell. The variance
+$m=\sum_i w_i|x_i-x|^2$ is at most the squared circumradius $1/2$.
+Any outside site $y$ satisfies $|y-x|^2\ge1-m$ by averaging separation.
+A tie requires $m=1/2$ and hence an octahedron centre. Using the six equal
+weights there forces the outsider to touch all six vertices, which is
+impossible. The resulting gap is uniform by compactness on a bounded collar.
+We used unit separation only in the ideal chart. Under small changes of
+all its sites the strict gap persists by continuity, transporting $x$
+with the same convex weights, so the partition persists.
+After aligning one cell to the ideal one by
+Lemma~\ref{geo:cell}, all its bounding planes and internal bisectors move
+by $O(E)$ on a bounded set. Their swept slabs have volume $O(E)$.
+The reference shares are equal by symmetry. This proves the estimate
+without differentiating a Voronoi polyhedron. Finally both differential
+formulas follow from edge transitivity in the coordinates of
+Lemma~\ref{geo:cell} and evaluation on uniform dilation.
+\end{proof}
+
+Consequently replacing Voronoi volumes by equal shares over a set of
+regular sites costs only the stated errors on cells meeting both the set
+and its complement. On a fully counted edge the two volume contributions
+of each type give $V_t+V_o/2=1/(2\sqrt2)$, and the two octahedra give
+coefficient $\sqrt2/2$ for the opposite lengths.
+
+\subsection{Growing charts in a pure region}
+
+Let $\mathcal P$ be either pure crystal, with contact lengths sufficiently
+close to one. The FCC crystal is allowed a change of scale. In HCP take
+basal length $z_1$ and sloping length $z_2$, with layer spacing
+$\sqrt{z_2^2-z_1^2/3}$. Call a region pure if every point has the
+fixed charts above and all its stars have the corresponding type.
+For each contact $e$ in the region let $\ell_e$ be its reference length
+in $\mathcal P$, using the basal or sloping designation in HCP. We work
+in physical space, lifting a periodic configuration to all of $\mathbb R^3$.
+
+\begin{lemma}[Long pairs]\label{geo:tail}
+There are constants $C_1>C_2>1$ and $c>0$ with the following property.
+Let $D\ge1$ and suppose the physical ball of radius $C_1D$ about a site
+is pure, with
+\[
+ E=\max_e|l_e-\ell_e|\le cD^{-3}
+\]
+over its contacts. There is a rooted identification of the contact graph
+balls of radius $\lceil C_2D\rceil$ in the actual and reference sets.
+The balls include all sites within Euclidean distance $4D$ of their
+respective roots. After a rigid motion the maximum displacement is
+$O(D^2 E)$. For each reference site $y$ within $4D$ of its root $x$,
+and corresponding actual sites $y',x'$, one has
+\[
+ |y'-x'|=|y-x|+\sum_e b_e(x,y;D)(l_e-\ell_e)+O(D^6 E^2),
+ \qquad \sum_e |b_e(x,y;D)|\le C D^2.                 \tag{G1}
+\]
+Here $y\ne x$. The coefficients are supported on the reference graph
+ball, equivariant under the space group of $\mathcal P$ and independent
+of the physical configuration. The same estimates apply with $4$ replaced
+by any fixed larger constant after increasing the collar constants.
+On a common larger pure chart the identifications agree up to a space
+group symmetry on every smaller chart whose defining paths fit inside it.
+\end{lemma}
+
+\begin{proof}
+We give the details because a fixed-radius compactness argument alone
+would not suffice for an attractive tail.
+
+\emph{Paths and frames.}
+In either graph a greedy path between sites at distance $d$ has at most
+$C(1+d)$ steps and remains in the ball of radius $d$ about its destination,
+provided the necessary neighbourhood is pure. Indeed the support bound
+in Lemma~\ref{geo:volume} supplies an outgoing edge with projection at
+least $0.65$ toward the destination and length at most $1.02$. For
+$d\ge1.1$ the next distance is at most
+$\sqrt{d^2-1.3d+1.02^2}\le d-0.1$. For smaller positive distances the
+direct edge is present. Thus suitable graph balls cover both Euclidean
+balls in the assertion.
+
+Every vertex has a fixed chart covering at least its two-step graph ball,
+including the complete incident cells needed to make the alignment error
+$O(E)$ by Lemma~\ref{geo:cell}. We take the fixed collars sufficiently
+large for this purpose. In either pure crystal any rigid identification of
+two complete rooted stars extends to a symmetry of the whole crystal.
+For FCC the contact vectors generate the lattice. For HCP the antipodal
+directions determine the basal lattice and the other six determine the
+adjacent-layer coset, which repeats every two layers. The sites form a
+single orbit, since in HCP a point reflection about the midpoint of a
+sloping edge exchanges the layers. As there are only finitely many
+permutations of a star, any sufficiently accurate approximate congruence
+inducing a bijection of stars induces one of these exact identifications.
+This holds uniformly near the unit reference. Indeed all the permitted
+star symmetries persist under the indicated changes of spacings.
+
+Fix the first chart, and continue along any path by identifying the next
+star in the previous two-step chart. The common full star fixes the new
+labels by the preceding symmetry observation. The new aligned isometry
+differs from the previous one by $O(E)$ in its orthogonal part, by comparing
+three independent contact vectors, and by $O(E)$ at the shared centre.
+This continuation works in both directions, following an actual path in
+the reference set or lifting a reference path into the actual set. Along
+at most $m$ steps the orientation differs from the first by $O(mE)$.
+Summing edge-vector errors gives position error $O((1+m)^2 E)$ in the
+first frame. Take $m=\lceil C_2D\rceil+3$, and $C_1$ large enough for
+all paths and fixed collars. Choose $c$ so the error is less than a tenth
+of the minimum separation on either side. Two paths to the same vertex
+must then give the same image by separation. Continuation in the other
+direction gives the inverse map. The extra steps also identify edges
+between vertices on the boundary of the graph ball. The construction can
+be started again at any interior vertex with its transported labels.
+Matching the initial star of another chart by a space group symmetry
+therefore gives the asserted compatibility along common paths.
+
+\emph{Linearization.}
+In the reference graph ball let $u$ be an arbitrary vector field on its
+vertices. Write $L_e(u)$ for the first variation of length along $e$ and
+$M=\max_e |L_e(u)|$. For each $y$ of the lemma we claim
+\[
+ |L_{xy}(u)|\le C D^2 M,\qquad
+ L_{xy}(u)=\frac{y-x}{|y-x|}\cdot(u_y-u_x).
+\]
+Choose a greedy path to $y$ in the reference graph, increasing $C_2$ so
+its entire fixed collar lies in the reference graph ball. On each complete
+patch along this path, the velocity field differs from an infinitesimal
+rigid motion by $O(M)$, by Lemma~\ref{geo:cell}. Consecutive patches
+share a spanning star, so their skew matrices differ by $O(M)$. Subtract
+the initial rigid motion. Along the $j$-th edge the remaining velocity
+difference is $O((1+j)M)$, and the subtracted motion has zero $xy$ length
+variation. Summing gives the claim.
+
+It follows that $L_{xy}$ factors through the image of $u\mapsto (L_e(u))_e$
+as a functional of norm at most $CD^2$ in the maximum norm. Extend to
+all edge vectors with the same norm by finite-dimensional Hahn--Banach.
+The representing coefficients have the required $\ell^1$ bound. Choose
+one extension for a representative of each orbit of ordered pairs, average
+over its finite stabilizer and transport by symmetry.
+
+Finally use the actual displacements in the initial aligned frame.
+They have size $O(D^2 E)$. Since the reference distances are bounded
+below, replacing each first variation by the actual length change costs
+$O(D^4 E^2)$ per length, including for the pair $xy$. In detail put
+$r_e=(l_e-\ell_e)-L_e(u)$ and define $r_{xy}$ analogously for the long
+pair. The Hessian of the distance function is bounded along the
+displacement segments since $D^2 E\le c/D$. The error in \textup{(G1)}
+is therefore bounded by
+\[
+ |r_{xy}|+\sum_e |b_e|\,|r_e|
+ \le C D^4 E^2(1+C D^2)\le C' D^6 E^2 . \qedhere
+\]
+\end{proof}
+
+In particular, if a pure component extends through all space with zero
+relaxed strain, fixing the initial star once and taking arbitrarily large
+balls identifies the configuration with the corresponding rigid crystal.
+\section{The pure crystals and the pressure parameter}\label{sec:phase}
+\subsection{Normalized interactions and common stress}
+
+All energies use unordered pairs, or equivalently half a directed sum per particle.
+Write
+\[
+ v=1/\sqrt2,\qquad R=\sqrt2,\qquad T=\sqrt{8/3},\qquad U=\sqrt6.
+\]
+Fix $b>1$.
+For the physical interaction $r^{-bs}-b r^{-s}$ and physical pressure $p\ge0$ measure distances in units $a$ and energy in units $a^{-bs}$.
+We have
+\[
+ W(t)=t^{-bs}-u t^{-s},\qquad u=b a^{(b-1)s},\qquad P=p a^{bs+3}.
+\]
+Choose the length unit by requiring
+\begin{equation}
+ 3vP=-6W'(1)-3R W'(R)
+ =3s\big[b(2+R^{-bs})-u(2+R^{-s})\big].
+\label{ph:scale}
+\end{equation}
+The right side of \eqref{ph:scale} strictly decreases with $a>0$ from a positive value to $-\infty$, whereas the left side is nonnegative and nondecreasing.
+Thus $p$ decreases from infinity to zero as $u$ increases from zero to
+\[
+ u_{\max}=b(2+R^{-bs})/(2+R^{-s}).
+\]
+The endpoint $u=0$ in scaled variables gives the purely repulsive power.
+We also use $W(t)=\exp[-s(t^2-1)]$ with the first equality of \eqref{ph:scale}.
+In every case $0\le P=O_b(s)$.
+For fixed $r>1$ put
+\[
+ A(r)=r^{-bs}+u r^{-s}
+ \quad\text{or}\quad A(r)=e^{-s(r^2-1)}
+\]
+respectively, and $B=A(T)$, $J=A(U)$.
+At any fixed larger radius the ratio of the corresponding $A$ to its value at a smaller fixed radius decays exponentially in $s$, uniformly in $u$.
+Constants can depend on $b$.
+All asymptotics are for sufficiently large $s$ with this convention.
+
+Consider the ideal face-centered cubic (FCC) and hexagonal close-packed (HCP) structures at unit contact length.
+In the former vary the contact length $z$.
+In the latter vary the basal and sloping contact lengths $z=(z_1,z_2)$, so the basal lattice spacing is $z_1$ and the layer separation is $\sqrt{z_2^2-z_1^2/3}$.
+Write $\mathbf 1$ for the unit parameters.
+The respective volumes per particle are
+\[
+ v_F(z)=vz^3,\qquad v_H(z)=\tfrac{\sqrt3}2 z_1^2\sqrt{z_2^2-z_1^2/3}.
+\]
+Denote the enthalpy per particle by $H_q(z)=P v_q(z)+\tfrac12\sum_{x\ne0}W(|x|)$ in crystal $q\in\{F,H\}$ with these parameters.
+Both are transitive on sites.
+
+In the ideal packing every contact belongs to two tetrahedra and two octahedra, and every $R$-pair is a diagonal of one octahedron.
+On a regular octahedron the differential of the sum of the three diagonal lengths equals $R/4$ times that of the sum of the twelve edge lengths.
+Indeed the edge lengths are smooth local shape coordinates by infinitesimal rigidity (Lemma~\ref{geo:cell}). Symmetry makes the coefficient constant and dilation gives its value.
+Similarly the volume differential of a cell with ideal volume $V_0$ and $m$ edges is $3V_0/m$ times the differential of the edge sum.
+With $V_0=v/6,2v/3$ and $m=6,12$ respectively, the net linear response of the first two shells and pressure on each contact is
+\begin{equation}
+ W'(1)+\tfrac{R}2 W'(R)+\tfrac{v}2 P=0.
+\label{ph:balance}
+\end{equation}
+This works on every stacking and, in particular, for both independent HCP variations.
+The common undistorted contribution is
+$H_0=6W(1)+3W(R)+Pv$.
+
+\subsection{Two stable branches and one crossing}
+
+For $q=F,H$ first minimize $H_q$ only in the relaxation box
+$\|z-\mathbf1\|_\infty\le c/s$, for a small fixed $c>0$.
+We prove uniqueness of the minimizer $z_q$ in this box here.
+The global comparison among arbitrary periodic structures follows
+in Theorem~\ref{main:quant}.
+It is interior and
+\begin{equation}
+ z_q=\mathbf1+O(B/s),\qquad
+ g_q:=H_q(z_q)=H_q(\mathbf1)+O(B^2).
+\label{ph:relax}
+\end{equation}
+To see this, the nearest-shell energy is $6W(z)$ or $3W(z_1)+3W(z_2)$.
+The curvature $W''(1)$ is at least $b(b-1)s^2$ in the power case since $u\le b$, and equals $4s^2-2s$ in the exponential case.
+Third derivatives in the box are $O(s^3)$, so its curvature has a positive lower bound times $s^2$ for small $c$.
+The pressure Hessian is $O(s)$.
+The shell at $R$ and all further interactions have Hessian $o(s^2)$ there.
+At $\mathbf1$ the gradient is $O(sB)$ by \eqref{ph:balance}, because the next possible neighbor radius is $T$.
+These bounds follow by termwise differentiation.
+The positions are affine images of the unit crystal, with singular values $1+O(c/s)$ and uniformly bounded first two derivatives of the linear map.
+For the powers, differentiation through order $j\le2$ costs $O(s^j)$ against the absolute envelope and perturbation of the argument costs at most a fixed multiplicative constant.
+For the Gaussian one uses the envelope at $(1-Cc/s)r$ and loses at most $C(1+r)^{2j}s^j$ in differentiation.
+In both cases the shell sum beyond any fixed threshold $r_0>1$ is bounded by $C_{r_0}s^j A(r_0)$ by cubic counting, factoring out the bound at $r_0$ and using a summable inverse power of $r/r_0$ for the rest.
+Thus the Hessian in the box is bounded above and below by positive multiples of $s^2 I$.
+The quadratic lower bound excludes the boundary, gives the distance estimate by comparison with the center, and bounds the saving by $O(B^2)$.
+
+The layers of an ideal close packing project into three translates of a triangular lattice. Their spacing is $\sqrt{2/3}$.
+Two layers separated by two steps first meet at radius $T$ if their letters agree, with exactly one such neighbor on each aligned side.
+For unlike letters the shortest radius is $\sqrt3$.
+No other difference between the two crystals occurs below $\sqrt3$.
+Hence
+\begin{equation}
+ \Delta:=g_F-g_H=-W(T)+O(A(\sqrt3)+B^2).
+\label{ph:gap}
+\end{equation}
+In the two-power case $\Delta$ is differentiable, with
+\begin{equation}
+ \partial_u\Delta=T^{-s}(1+o(1)).
+\label{ph:deriv}
+\end{equation}
+Indeed the unrelaxed difference has derivative $T^{-s}+O((\sqrt3)^{-s})$.
+The minimizers depend smoothly on $u$ by their interior stationarity and invertible Hessians.
+The derivative of the optimized value equals the partial derivative with $z$ fixed there.
+At $\mathbf1$ the gradient in $z$ of $\partial_u H_q$ is $O(sT^{-s})$, since \eqref{ph:balance} holds identically in $u$, and the corresponding Hessian is $O(s^2)$ throughout the box.
+Taylor expansion gives a derivative correction $O(T^{-s}B+B^2)=o(T^{-s})$.
+
+Consequently there is a unique crossing at $u_*=(1+o(1))T^{-(b-1)s}$.
+The HCP branch is lower at low pressure and FCC is lower at high pressure.
+For fixed physical lengths differentiation of enthalpy with respect to physical pressure gives specific volume.
+Stationarity permits this differentiation on both optimized branches, since the physical basal and sloping lengths or scale are simply $a z_q$.
+At the crossing the derivative of the physical difference is $a^{-bs}(\partial_u\Delta)(du/dp)<0$, so the FCC branch is strictly denser.
+Within each branch the specific volume is continuous and strictly decreasing with pressure.
+In physical contact-length coordinates $y$ its derivative is $-\nabla v_q(y)^\top [D^2_y H_q^{\rm phys}]^{-1}\nabla v_q(y)<0$ by the positive Hessian and the nonzero volume gradient.
+This follows by differentiating the physical stationarity equations locally with the units fixed at the given pressure.
+The FCC specific volume tends to zero as $p\to\infty$.
+
+The leading transition pressure and relative volume jump admit simple expressions.
+Write $a_*=a(u_*)$, let $p_*$ be the physical pressure there, and denote the two physical specific volumes by $V_H^*,V_F^*$.
+Then
+\begin{equation}\label{ph:jump}
+ p_*\sim\frac{2bs}{v}\,b^{b/(b-1)}T^{bs+3},
+ \qquad
+ \frac{V_H^*-V_F^*}{V_F^*}\sim\frac{b-1}{2b^2s}T^{-bs}.
+\end{equation}
+Indeed $a_*=T^{-1}b^{-1/((b-1)s)}(1+o(1/s))$ and $P(u_*)\sim2bs/v$.
+Use $p=P a^{-bs-3}$ and
+\[
+ -\frac{dp}{du}=a^{-bs-3}
+ \left(\frac{s(2+R^{-s})}{v}+\frac{(bs+3)P}{(b-1)s u}\right).
+\]
+The second term in parentheses dominates at $u_*$.
+Insert this in the derivative of the physical enthalpy difference, using
+\eqref{ph:deriv} and $V_F^*\sim v a_*^3$.
+
+The hexagonal distortion also has a definite sign at the transition.
+For the two-power family put $Y=u T^{-s}-bT^{-bs}$. Uniformly in $u$,
+\begin{equation}\label{ph:shape}
+ z_H-\mathbf1=\frac{Y}{6s(b^2-u)}(1,-3)+o(B/s),
+ \qquad z_F-1=o(B/s).
+\end{equation}
+Indeed, after the common first variations cancel, the only HCP contribution at radius $T$ is from the two axial neighbors with distance $2\sqrt{z_2^2-z_1^2/3}$.
+Its logarithmic distance gradient at $\mathbf1$ is $(-1/2,3/2)$, giving enthalpy gradient $sY(-1/2,3/2)+o(sB)$.
+The FCC gradient is $o(sB)$.
+The HCP Hessian along the segment to $z_H$ is $3s^2(b^2-u)I+o(s^2)$ by \eqref{ph:relax} and the nearest-shell formula, proving \eqref{ph:shape}.
+The axial ratio $2\sqrt{z_2^2-z_1^2/3}/z_1$ therefore lies below $T$ at zero pressure and above $T$ at the transition for sufficiently large $s$, since $Y$ is positive at $u_{\max}$ and asymptotic to $-(b-1)T^{-bs}$ at $u_*$.
+
+In fact the axial ratio increases strictly with physical pressure throughout the HCP branch.
+To see this without differentiating an asymptotic error, note that
+$\nabla_z\partial_u H_H(\mathbf1)=s T^{-s}(-1/2,3/2)+o(sT^{-s})$
+by the same shell calculation. Along the same segment the Hessian in $z$ of $\partial_u H_H$ is $-3s^2 I+o(s^2)$ since only the nearest shell contributes at order $s^2$.
+Expanding the mixed derivative at $z_H$ about $\mathbf1$, using \eqref{ph:shape} and differentiating the exact stationarity equations, gives
+\[
+ \frac{dz_H}{du}=
+ \frac{b^2T^{-s}-b T^{-bs}}{6s(b^2-u)^2}(1,-3)+o(T^{-s}/s).
+\]
+The two components have opposite signs uniformly, so $z_2/z_1$ increases as $u$ decreases.
+At the unique ideal ratio the two lengths are equal, hence $Y=o(B)$ by \eqref{ph:shape}.
+This means $u_{\rm ax}=(b+o(1))u_*$ and therefore
+\begin{equation}\label{ph:axis}
+ \frac{p_{\rm ax}}{p_*}\longrightarrow b^{-b/(b-1)}
+\end{equation}
+by \eqref{ph:scale}. The passage through the ideal ratio occurs within a single phase.
+
+For the purely repulsive power and for the Gaussian, $\Delta=-(1+o(1))B$.
+To normalize the minimizing FCC spacing back to one for the latter, its exponential parameter becomes $s z_F(s)^2$.
+This parameter is continuous by the same interior stationarity, and tends to infinity.
+Its range therefore contains all sufficiently large values.
+For a fixed physical Gaussian this corresponds to all sufficiently low densities.
+
+\subsection{Scales for the interface terms}
+
+In the two-power case use the band $\tfrac12 T^{-(b-1)s}\le u\le 2 T^{-(b-1)s}$.
+Throughout it, $-W(U)=(1+o(1))J$ and
+\begin{equation}
+ B^2/J\ll (U/T^{b+1})^s=o(1), \label{ph:wall}
+\end{equation}
+since $T^2>U$.
+Off this band $|\Delta|\ge c_0 B$ for an absolute $c_0>0$ by \eqref{ph:gap}, and $J=o(B)$.
+The purely repulsive cases count as off the band.
+Fix a small $\epsilon>0$ and write $B_-=A(T-\epsilon)$.
+In the band $s^k B_-^2=o(J)$ for any fixed $k$ if $\epsilon$ is sufficiently small depending on $b$.
+Indeed, in addition to the exponential decay in \eqref{ph:wall}, the loss in $B_-/B$ is at most $(T/(T-\epsilon))^{bs}$ there.
+Off the band $s^k B_-^2=o(B)$ also holds uniformly, by taking $(T-\epsilon)^2>T$ and, for the Gaussian, $2((T-\epsilon)^2-1)>T^2-1$.
+
+\subsection{Nearest-contact coercivity at every reference}
+
+For each fixed $K$ there is $\delta>0$ such that for $s$ sufficiently large, $|\ell-1|\le C B/s$ (any fixed $C$), and $|d|\le\delta$,
+\begin{equation}
+ W(\ell+d)-W(\ell)-W'(\ell)d \ \ge\ K(1+P)d^2.
+\label{ph:tangent}
+\end{equation}
+In the power case set $x=d/\ell$, $y=(1+x)^{-s}$.
+Dividing the left side by $\ell^{-bs}$ gives precisely
+\[
+ y^b-1-b(y-1)+(b-u\ell^{(b-1)s})(y-1+sx).
+\]
+Both summands are nonnegative for large $s$.
+Indeed $b-u\ge b-u_{\max}\gg_b R^{-s}$, so $b-u\ell^{(b-1)s}\ge (b-u)/2$ since $B=O_b(T^{-s})$, and $P\ll_b s(b-u)$.
+The first bracket $y^b-1-b(y-1)$ dominates $c_b\min(s^2x^2,1)$ by strict convexity near 1 and monotonicity on either side.
+For $|sx|\le1$, $|y-1|\gg |sx|$ by the mean value theorem.
+For $|sx|>1$ it is bounded below by a positive constant by monotonicity.
+Also $y\ge e^{-sx}$ gives $y-1+sx\gg\min(s^2x^2,s|x|)$.
+These estimates imply \eqref{ph:tangent} by making $\delta$ small and then $s$ large.
+For the Gaussian, divide by $W(\ell)\asymp1$ to obtain $e^{-h}-1+h-sd^2$ with $h=s(2\ell d+d^2)$.
+Again $e^{-h}-1+h\gg\min(h^2,|h|)$ and $P\asymp s$, giving \eqref{ph:tangent}.
+\section{Selection among stackings and control of the regular energy}\label{sec:regular}
+
+We use the normalization of Section~\ref{sec:phase}.
+Let $Z$ be a separated configuration, finite or periodic, with separation at least $0.99$.
+Write $Z=G\sqcup I$. In the periodic case take $G$ and $I$ periodic
+with a common, possibly enlarged, period cell. Sum sites, edges and
+cells per period, with all neighbors in the full configuration.
+Each site of $G$ is regular in the sense that it has the fixed Barlow chart of Lemma~\ref{geo:fixed}, with a sufficiently large fixed collar and sufficiently small fixed tolerance. These choices are independent of $u$ and $s$.
+No chart is required at an exceptional site in $I$ beyond those provided by adjacent regular sites.
+
+For contact edge $e$ write $l_e$ for its length, and put
+\[
+ F(l)= W(l)-W(1)-W'(1)(l-1).
+\]
+For each cell $C$ incident to $G$, let $k_C,m_C,V_C$ denote its numbers of vertices and edges and its \emph{ideal} volume.
+Let $\mathcal D_C$ consist of the three opposite pairs in an octahedron and be empty for a tetrahedron. Define
+\begin{align*}
+ D(C)={}&P\left(|C|-V_C-\frac{3V_C}{m_C}\sum_{e\subset C}(l_e-1)\right)\\
+ &+\sum_{d\in\mathcal D_C}\big(W(l_d)-W(R)\big)
+ -\mathbf{1}_{k_C=6}\,\frac{RW'(R)}4\sum_{e\subset C}(l_e-1).
+\end{align*}
+Here $|C|$ is the actual volume and the sums over $e\subset C$ use only edges.
+Let $\mathcal N_x$ consist of all sites of $Z$ except $x$, its contacts and its opposite partners in the incident octahedra. The regular residual is
+\begin{equation}\label{reg:site}
+ \mathcal R_x =
+ \tfrac12\sum_{e\ni x} F(l_e) + \sum_{C\ni x} D(C)/k_C
+ +\tfrac12\sum_{y\in\mathcal N_x} W(|y-x|), \quad x\in G .
+\end{equation}
+It includes pairs to exceptional sites when their starting site is regular. In a pure crystal with parameters close to $\mathbf1$ the residual equals $H_q(z)-H_0$ per site, by transitivity and \eqref{ph:balance}.
+
+Write $q_x\in\{F,H\}$ for the cubic or hexagonal contact star of $x$, and $f_x=\mathbf{1}_{q_x=F}$.
+Let $M$ count unordered contact edges inside $G$ whose endpoints have different types. Write $\mathcal B$ for $I$ together with the endpoints of these edges.
+For each contact touching $G$ use reference length $\ell_e=1$ if either endpoint is within a fixed distance $L_0$ of $\mathcal B$. Else take the relaxed length given by $z_{q_x}$ for its type, including the basal or sloping distinction in an HCP patch.
+The same-type collars here are pure. Indeed any two nearby sites in a sufficiently large fixed chart can be joined by a contact path inside a slightly larger chart, as follows directly by stepping through the successive triangular layers.
+Take $L_0$ larger than the fixed radius needed to recognize the pure local crystal. Set
+\[
+ d_e=l_e-\ell_e,\quad
+ Q=\sum_{e\text{ touching }G}d_e^2,\qquad
+ Q_{\rm ext}=\sum_{\substack{e\subset C\text{ for some }C\text{ meeting }G\\
+                           \text{both endpoints in }I}}(l_e-1)^2 .
+\]
+Each edge is counted once. Only the total $Q$ will be used, so choosing an unrelaxed reference near a change of type entails no compatibility condition on its two sides.
+
+\begin{proposition}\label{reg:main}
+Uniformly in the normalized interaction and pressure, with $g_*=\min(g_F,g_H)$, there are fixed $c,C>0$ such that
+\begin{align}
+ \sum_{x\in G}\mathcal R_x \ \ge\ &
+ |G|(g_*-H_0)+\tfrac12\sum_{x\in G}(g_{q_x}-g_*)+ c J M \notag\\
+ &+(1+P)Q-C P Q_{\rm ext}-o(1)|I|. \label{reg:estimate}
+\end{align}
+Here and below $o(1)$ tends to zero as $s\to\infty$ independently of the configuration.
+\end{proposition}
+
+\subsection{An exact count of the first interactions that distinguish stackings}
+
+Choose $\eta_0>0$ with $U+3\eta_0<\sqrt{19/3}$, and a smooth cutoff $\chi$ equal to one up to $U+2\eta_0$ and zero from $U+3\eta_0$ onwards. Split $W=W_0+W_\infty$ using $\chi$ and $1-\chi$ respectively.
+The last sum of \eqref{reg:site} restricted to $W_0$ has an ideal value $S_x$ in the local Barlow chart. Its pure undistorted values are $S_F,S_H$.
+We claim
+\begin{equation}\label{reg:identity}
+ \sum_{x\in G} (S_x-S_{q_x})=-W(U)M/6+O(B |I|).
+\end{equation}
+No consistent choice of a layer axis throughout the configuration is needed.
+
+In the ideal chart index the layers by $i$ and write $f_i$ for the common indicator in layer $i$. It is one if the two adjacent layers have different letters, zero otherwise.
+The operator $L$ taking the sum of neighbor values minus twelve times the central value acts on layer functions by $Lg_i=3(g_{i+1}+g_{i-1}-2g_i)$.
+The fraction of layers $i\pm2$ whose letter differs from layer $i$ is $(1+L/6)f_i$, where the notation means application of the operator to the function $f$ at $i$.
+A return to the same letter after three steps requires all three increments in $\mathbb Z/3$ to have the same sign, hence both intervening stars must be cubic. Define
+\[
+ h_i=f_i+f_i Lf_i/6=f_i(f_{i-1}+f_{i+1})/2.
+\]
+The fraction of layers $i\pm3$ whose letter agrees with layer $i$ equals
+\[
+ \tfrac12(f_{i+1}f_{i+2}+f_{i-1}f_{i-2})
+ = h_{i+1}+h_{i-1}-h_i = ((1+L/3)h)_i .
+\]
+Both fractions are therefore intrinsic, even in charts with ambiguous axes.
+
+In a layer at a given height the two nonzero shifts have identical radial sums by reflection. Write $D_2$ for the difference of the single second-layer sums of $W_0$, shifted minus aligned. It is $O(B)$ since the smallest radius is $T$.
+Only an aligned third layer contributes, with just one pair at radius $U$. An unaligned third layer starts at $\sqrt{19/3}$, and further layers lie outside the cutoff. The same-layer and adjacent-layer sums are independent of the word.
+Thus
+\[
+ S_x=S_H + D_2 ((1+L/6)f)_x+W(U)((1+L/3)h)_x,
+ \qquad S_F-S_H=D_2+W(U).
+\]
+Use the chart labels in a fixed collar outside $G$ (including the four-step graph ball for the neighboring labels) when needed. Summing $Lf$ and $Lh$ over $G$ leaves only crossing edges, contributing $O(|I|)$ by bounded occupancy. Also
+$\sum_G f_x Lf_x=-M+O(|I|)$ by pairing the two orientations of each internal edge. This proves \eqref{reg:identity}.
+
+\subsection{First variations on an infinite pure crystal}
+
+For a pure crystal $q$ at the relaxed parameters, write
+$\mathcal R^{(0)}$ for the site expression \eqref{reg:site} with the last sum using $W_0$.
+Choose a smooth nonincreasing function $\psi$ equal to one on $[0,1]$ and zero on $[2,\infty)$.
+For dyadic $D=2,4,8,\ldots$ put
+\[
+ W_D(t)=W_\infty(t)\left(\psi(t/D)-\psi(2t/D)\right).
+\]
+These functions sum to $W_\infty$ since it vanishes for $t\le U+2\eta_0$.
+The corresponding site expression $\mathcal R^{(D)}$ consists just of the half-sum of $W_D$ over all other sites.
+Write $r_q^{(0)},r_q^{(D)}$ for the values at a relaxed reference site, independent of that site. We have
+\begin{align}
+ r_q^{(0)}+\sum_D r_q^{(D)}&=g_q-H_0, \label{reg:value}\\
+ |r_q^{(0)}-S_q|&\le C B^2 . \label{reg:constant}
+\end{align}
+For the second estimate, the first two terms of \eqref{reg:site} vanish to second order at unit lengths, with Hessians $O(s^2)$ in the relaxation box. The remaining fixed-range term has first derivative $O(sB)$ there. Use \eqref{ph:relax}.
+
+We express the differential at a site $x$ in the reference crystal as a linear combination of contact length variations at edges $e$ with coefficients $a^{(j)}_{x,e}$, for $j=0$ or $j=D$.
+For the contact and cell terms use the explicit length coordinates, and for the other pairs use Lemma~\ref{geo:tail} at the corresponding scale (a fixed scale for $j=0$).
+For a cutoff summand supported inside radius $2D$ we may use all reference sites within $4D$. Smoothness makes the derivative zero off the support.
+These coefficients are equivariant under every space group symmetry.
+At $j=0$ their support is in a fixed graph ball and
+\[
+ \sum_e |a^{(0)}_{x,e}|\le C s B .
+\]
+Indeed $F'$ at a relaxed length is $O(s B)$, the cell gradients are $O((P+1)B/s)$ by vanishing at the unit cell, and the remaining terms have derivative $O(sB)$.
+
+For later bounds put
+\[
+ L_D=\max(U+\eta_0,D/2),\qquad
+ m_D=s^2 (1+D)^4 A(L_D).
+\]
+The norms of $W_D$ and of its first two derivatives on $[0,\infty)$ are bounded by $C m_D$. This follows by differentiating on the support $[D/2,2D]\cap[U+2\eta_0,\infty)$.
+For every fixed $n$ we have
+\begin{equation}\label{reg:tailsum}
+  \sum_D D^n m_D=o(J).
+\end{equation}
+For bounded $D$ this uses the gap $\eta_0$. For $D/2\ge 2(U+\eta_0)$ one can extract $A(U+\eta_0)$ and bound the remaining ratio by $(2(U+\eta_0)/D)^s$ for either interaction.
+The support in edges of $a^{(D)}_{x,e}$ is within graph distance $C D$ of $x$. Cubic counting and Lemma~\ref{geo:tail} give
+\begin{equation}\label{reg:coeff}
+ |r_q^{(D)}|\le C D^3 m_D,\qquad
+ \sum_e |a^{(D)}_{x,e}|\le C D^5 m_D.
+\end{equation}
+
+For each fixed reference edge sum the contributions over \emph{all} reference roots $x$, obtaining $\alpha_e^{(j)}=\sum_x a^{(j)}_{x,e}$.
+The bounds are $O(sB)$ for $j=0$ and $O(D^8 m_D)$ for $j=D$.
+We have exact cancellation
+\begin{equation}\label{reg:cancel}
+ \alpha_e^{(0)}+\sum_D\alpha_e^{(D)}=0
+ \qquad\text{on each pure reference edge.}
+\end{equation}
+Indeed there is one orbit of unoriented contacts in FCC and two in HCP. In HCP the rotations and reflections of the two projected triangles act transitively on basal directions and on the three sloping directions to a given side. Reflection in the layer exchanges the two sides, and a point reflection about a sloping midpoint exchanges the two layer types.
+Thus the aggregate coefficients are constant within each orbit. For any homogeneous variation of the contact parameters, sum the differential over one period per particle. Translating the root and edge together interchanges the sum over roots in a period and all edges with the sum over edges in a period and all roots.
+All sums converge absolutely by \eqref{reg:tailsum}--\eqref{reg:coeff}. The derivative in any one parameter equals the positive number of edges in its orbit per particle times the corresponding aggregate coefficient in \eqref{reg:cancel}. It vanishes by \eqref{ph:relax} and stationarity. The decomposition uses the same length differentials for homogeneous variations as for general ones, by the linearization in Lemma~\ref{geo:tail}.
+
+In the actual configuration assign these reference totals to an edge whenever both endpoints are farther than $L_0$ from $\mathcal B$, using its local pure type and orbit. Assign all totals zero to other edges. Denote these assigned coefficients by $\bar\alpha_e^{(j)}$. They still satisfy \eqref{reg:cancel}, including at edges assigned zero.
+
+\subsection{Summing the tail using physical balls}
+
+We prove
+\begin{equation}\label{reg:far}
+ \sum_{x\in G}\sum_D(\mathcal R_x^{(D)}-r_{q_x}^{(D)})
+ =\sum_{e\text{ touching }G}\sum_D\bar\alpha_e^{(D)}d_e
+   + o(J)(|I|+M+Q).
+\end{equation}
+The notation for an error after an equality bounds its absolute value.
+At scale $D$ exclude roots whose physical $C_3D$-ball meets $\mathcal B$ or an endpoint of an edge with $|d_e|>c_3D^{-3}$.
+Take $C_3$ sufficiently large, and $c_3$ sufficiently small, for the following uses of Lemma~\ref{geo:tail}. A physical ball of any required fixed multiple of $D$ is pure in the absence of marks in a sufficiently enlarged ball. Indeed the greedy paths in that lemma use only full local stars and stay within twice the initial distance from their starting point. Along such paths all types agree and the references are relaxed.
+Write $E_x$ for the maximum absolute strain in the enlarged ball, including touching edges. At a nonexcluded root all true or reference partners contributing to the scale are matched, since the support ends at $2D$, the identification covers both $4D$-balls and the displacement bound is $C D^2 E_x< D$.
+Taylor expansion with the length estimate of Lemma~\ref{geo:tail} gives
+\[
+ \mathcal R_x^{(D)}
+ = r_{q_x}^{(D)}+\sum_e a^{(D)}_{x,e}d_e+O(D^9 m_D E_x^2).
+\]
+Here the coefficients have been transported to the identified edges. The factor $D^9$ suffices for $O(D^3)$ pairs each costing at most $C m_D(D^6+D^4)E_x^2$.
+To sum over the nonexcluded roots, bound each maximum squared by
+the sum of the squared strains in its ball. Each edge is in at most
+$C D^3$ such balls by separation, with multiplicities for periodic
+copies. Thus
+\[
+ \sum_{x\text{ nonexcluded}} D^9 m_D E_x^2
+ \le C D^{12}m_D Q .
+\]
+The threshold $c_3D^{-3}$ ensures the validity of the charts, and
+\eqref{reg:tailsum} makes this bound summable with total $o(J)Q$.
+
+The number of excluded roots is bounded by $C D^3(|I|+M+D^6Q)$ by separation and the squared-strain bound for large edges. At these roots use the absolute bound $C D^3 m_D$ on both actual and reference values. In particular no assumption on the sign of the long-distance interaction is used.
+
+For clarity, when interchanging the linear terms, every edge farther than $C_4 D$ from the same marks, with $C_4$ sufficiently larger than $C_3$, receives precisely $\bar\alpha_e^{(D)}$. A single chart about its endpoint, at a fixed enlarged scale, identifies all possible contributing roots and their graph balls, including the paths defining their coefficients. The reverse inclusion holds because each reference root that can contribute lies at graph distance $O(D)$ from the edge and each such path lifts. Compatibility and equivariance in Lemma~\ref{geo:tail} identify the coefficients independent of the chosen initial frames. Here $c_3$ may be reduced by a fixed factor to enable the enlarged chart.
+On all other edges the discrepancy is at most $C D^8 m_D$ by \eqref{reg:coeff} and the $O(D^3)$ possible roots. The number of such edges is at most $C D^3(|I|+M+D^6Q)$. Using $|d_e|\le1$ suffices. All counts in the periodic case follow by summing incidences modulo periods even when several translates of an edge lie in one ball. Equation \eqref{reg:tailsum} proves \eqref{reg:far}.
+
+\subsection{Fixed-range estimates and completion of the comparison}
+
+Put $\sigma=s^2 B_-^2$. We show
+\begin{align}
+ \sum_{x\in G}\big(\mathcal R_x^{(0)}-r_{q_x}^{(0)}-S_x+S_{q_x}\big)
+ \ \ge\ &\sum_{e\text{ touching }G}\bar\alpha_e^{(0)}d_e
+       +2(1+P)Q \notag\\
+ &- C P Q_{\rm ext}-o(1)|I|-C\sigma M . \label{reg:near}
+\end{align}
+
+Choose a fixed radius $L_1$ sufficiently larger than $L_0$ for all fixed-range expansions and collars used below.
+First consider roots farther than $L_1$ from $\mathcal B$. Then $S_x=S_{q_x}$ and all edges needed below are referred to the corresponding relaxed lengths.
+Expand the nearest contacts by \eqref{ph:tangent}, with a large constant $K$ chosen below. For cells, the Hessian of $D(C)$ in edge lengths is bounded by $C(P+o(1))$ in a fixed small neighborhood, since the diagonal lengths stay bounded away from one and the volume is smooth there. For the remaining $W_0$ pairs the radii are at least $T-\epsilon$ by choosing the chart tolerance small enough. Their first two derivatives are bounded by $C s^2 B_-$, which tends to zero. Use the fixed-scale version of Lemma~\ref{geo:tail}, with the same coefficients as above.
+For a fixed neighborhood $\mathcal E_x$ of contacts used in these expansions this gives
+\begin{align*}
+ \mathcal R_x^{(0)}-r_{q_x}^{(0)}
+ \ \ge\ \sum_e a^{(0)}_{x,e}d_e
+ +\tfrac{K}2(1+P)\sum_{e\ni x}d_e^2
+ - C(P+o(1))\sum_{e\in\mathcal E_x}d_e^2 .
+\end{align*}
+All constants in the negative term can be fixed independently of $K$ on a preliminary small neighborhood, before decreasing the chart tolerance for \eqref{ph:tangent}.
+
+There are $O(|I|+M)$ other roots. At those roots consider the same expression after subtracting the difference $S_x-S_{q_x}$.
+The nearest contacts still satisfy the lower bound from \eqref{ph:tangent} at their assigned lengths, since $F(\ell_e)\ge0$ by the same inequality at one and $|F'(\ell_e)|\le Cs B$. The loss relative to keeping just their positive quadratic term is bounded by $\sum_{e\ni x}d_e^2+C\sigma$ by Young's inequality.
+The ideal cell residual and its gradient are zero, so the cells cost at most
+\[
+ C(P+o(1))\sum_{C\ni x}\sum_{e\subset C}(l_e-1)^2.
+\]
+For edges touching $G$, $(l_e-1)^2\le 2d_e^2+O(B^2/s^2)$, where the constant contribution multiplied by $P+o(1)$ is $O(\sigma)$. For other edges retain the displayed cost in $Q_{\rm ext}$.
+The last fixed-range half-sum differs from $S_x$ by at most
+$Cs B_- \sum_{e\in\mathcal E_x}|l_e-1|$ by fixed-patch rigidity (Lemma~\ref{geo:cell}) and the first derivative bound. For edges touching $G$ this costs at most $C\sum_{e\in\mathcal E_x,\,e\text{ touching }G}d_e^2+C\sigma$.
+Any other edge in this last estimate requires a root within fixed distance of $I$. There are $O(|I|)$ such roots and the bound there is $o(1)$ per root. Finally \eqref{reg:constant} costs $O(B^2)$ per root.
+These estimates do not charge a fixed error to each HCP or FCC site in a large pure region.
+
+The neighborhoods have bounded multiplicity. The linear coefficients from the first group of roots sum to $\bar\alpha_e^{(0)}$ except within a larger fixed distance of $\mathcal B$, by the fixed-scale version of the chart argument for \eqref{reg:far}.
+There are $O(|I|+M)$ exceptional edges in this comparison. The coefficient discrepancy is $O(s B)$, so its product with strain costs at most $Q+C\sigma(|I|+M)$ in total.
+Since every edge touching $G$ is counted at least once in the positive sum, taking $K$ sufficiently large gives \eqref{reg:near}. The contribution $o(1)Q_{\rm ext}$ has been included in $o(1)|I|$, as the number of external edges is $O(|I|)$.
+
+\begin{proof}[Proof of Proposition~\ref{reg:main}]
+Add \eqref{reg:near} and \eqref{reg:far} and use \eqref{reg:cancel}, \eqref{reg:value} and \eqref{reg:identity}. Up to the strain and boundary terms of \eqref{reg:estimate}, the lower bound is
+\[
+ \sum_{x\in G}(g_{q_x}-H_0)
+  -\left(\frac{W(U)}6 + O(\sigma)+o(J)\right)M .
+\]
+In the band the wall contribution is at least $JM/12$ for large $s$ by Section~\ref{sec:phase}. Outside the band every disagreeing edge touches a site of the losing type, and at most twelve such edges can be charged to one site. Half the bulk gap per losing site therefore supplies at least $|\Delta|M/24$. This absorbs the possible loss and leaves at least $JM/12$, since $J+\sigma=o(B)$ there and $|\Delta|\ge c_0B$. This proves the proposition.
+\end{proof}
+\section{The volume cost of defects}\label{sec:pressure}
+
+Take a nonempty periodic configuration $Z$ of separation at least
+$(1+\eta)^{-1}$. In $Y=(1+\eta)Z$ call pairs at distance at most
+$1+\delta$ contacts. Retain this graph on $Z$ and write $l_e$ for
+the length of a contact in $Z$. We choose $\delta>0$ small in terms of
+the fixed charts of Sections~\ref{sec:geometry} and \ref{sec:regular},
+then $\eta>0$ sufficiently small, in particular $\eta<\delta/4$.
+The maximum degree is twelve by compactness and the kissing number bound.
+Let $\mathcal D$ be the sites of degree less than twelve.
+By Lemma~\ref{geo:fixed}, outside a fixed neighborhood of $\mathcal D$
+we have the required charts in $Y$ and hence, allowing a small margin, in
+$Z$. We may prescribe accuracy on larger fixed collars as well.
+Contact recognition agrees there since the short neighbors exhaust the
+first shell. All counts are per period, with neighborhoods taken in the
+infinite extension.
+
+For a partition $Z=G\sqcup I$ regular on $G$, set
+\[
+ V_i=\sum_{C\ni i}|C|/k_C\quad (i\in G),
+ \qquad D_\partial=\sum_{e\in\mathcal E_\partial}|l_e-1|,
+\]
+using the actual tetrahedra and octahedra and their vertex counts.
+Here $\mathcal E_\partial$ consists of contacts within a fixed distance
+$r_\partial$ of both $G$ and $I$, measured from the nearer endpoint.
+Take $r_\partial$ large enough to include all mixed cells and their
+fixed collars.
+
+\begin{proposition}[Localized volume bound]\label{vol:cut}
+For every fixed $K_0>0$ there is such a periodic partition with
+$\mathcal D\subset I$, $\#I\le C\#\mathcal D$, satisfying
+\begin{equation}\label{vol:main}
+ |\Omega|\ge v\#I+\sum_{i\in G}V_i+c\#\mathcal D+K_0D_\partial .
+\end{equation}
+Here $\Omega$ is a period cell of $Z$, $v=1/\sqrt2$, and
+$c>0,C<\infty$ are independent of the set and period. This holds
+uniformly for sufficiently small $\eta$.
+\end{proposition}
+
+\subsection{The packing score and its transfers}
+Complete $Y$ to a saturated unit-separated packing $\Lambda$ by adding
+periodic sites $F$. Maximize the number added on a torus with all
+nonzero periods longer than ten, enlarging the repeat cell if necessary.
+A filler within any given fixed distance of an original site forces a
+site of $\mathcal D$ within bounded distance of that original site.
+Indeed a sufficiently accurate larger Barlow patch covers the inner
+region by balls of radius strictly less than one.
+
+We take as inputs the decomposition-star theorems of Hales
+\cite{Hales05}, with the revision \cite{Hales09}. Specifically we use
+the score bound and its equality case on the compact star space, the
+V-cell partition and simplex cancellation, and the signs of the local
+scores listed below. We apply them to an actual saturated packing,
+before any averaging. No quantitative stability estimate from the
+computer calculations is required. To pass to our units divide lengths by two and
+volumes by eight. For each center $i$ let $V^{\rm H}_i$ be the volume of
+its modified Voronoi cell (the V-cell). There are simplex transfers
+$a(S,i)$ satisfying
+\begin{equation}\label{vol:score}
+ w_i=V^{\rm H}_i+\sum_{S\ni i}a(S,i)-v\ge0,\qquad
+ \sum_{i\in S}a(S,i)=0 .
+\end{equation}
+Specifically $a=A_1/8$ in \cite[(5.2), (5.5)]{Hales05}, with
+$S$ in the Q-system. The second identity follows from
+\cite[Lemma~5.10 and (5.6)]{Hales05}. The correction from S-system
+to Q-system in \cite[\S9.1, entry for p.~63, Lemma~7.10]{Hales09}
+uses the numbering of the longer edition. Section~9 of that paper
+explicitly applies the same list to corresponding passages of the
+abridged edition. By \cite[Definition~5.12, Lemma~5.13 and
+Theorem~1.7]{Hales05},
+$w_i=(8\,\mathrm{pt}-\sigma)/(32\delta_{\rm oct})$.
+By \cite[Theorem~1.9]{Hales05} a zero requires the twelve unit contacts
+of the FCC or HCP star. Compactness and continuity
+\cite[Definition~4.2 and Lemma~5.9]{Hales05}
+thus give $w_i\ge c_\delta>0$ if fewer than twelve other centers of
+$\Lambda$ lie within $1+\delta$ of $i$. Indeed twelve contacts in a
+maximizing limit would give twelve neighbors strictly within that
+cutoff along the approximating sequence. The $w_i$ are bounded.
+The simplices and cell reassignments have bounded range and multiplicity
+by separation, the Q-system edge bounds and \cite[Definitions~3.5--3.6]{Hales05}.
+
+In the accurate patches of $Y$ outside a fixed neighborhood of
+$\mathcal D$, there are no added sites in the needed collars and
+\begin{equation}\label{vol:radial}
+ w_i\ge c_1\sum_{e\ni i}\big((1+\eta)l_e-1\big).
+\end{equation}
+In fact the proximity graph of the twelve neighbors with Hales's
+cutoff $1.255$ is unchanged. By \cite[Lemmas~5.17--5.18]{Hales05}
+the score splits into eight tetrahedral contributions and six
+quadrilateral contributions. Each of the former is at most
+$\mathrm{pt}$ and each of the latter is nonpositive by
+\cite[Lemmas~6.10 and 6.28]{Hales05}. These identities and local
+bounds apply to the indicated regions of an arbitrary star. We
+do not invoke the contravening-star hypothesis of
+\cite[Theorem~6.1]{Hales05}. Each spoke occurs in a tetrahedron.
+Near regularity the tetrahedral score is the smooth compression
+$\Gamma$ by \cite[Definition~5.8, case 1(a)]{Hales05}.
+By symmetry its six derivatives in edge lengths
+agree at the regular tetrahedron. Their sum is strictly negative by
+dilation, since the solid angles stay constant and the term
+$-\delta_{\rm oct}\operatorname{vol}(S)$ strictly decreases in Hales's
+units. Each partial derivative remains bounded above by a negative
+constant. Integrate on the edge-length segment from the regular shape,
+using that the packing lengths are at least one.
+
+On a fixed regular patch let $e_*$ be the sum of packed contact excesses
+$(1+\eta)l_e-1$ on a sufficiently large fixed collar. By
+Lemma~\ref{geo:cell}, all points needed below can be aligned to the
+ideal patch with errors $O(e_*)$. Two bounds control the cost of a cut.
+\begin{enumerate}
+\item Each $a(S,i)$ on this patch is $O(e_*)$. By the distance gaps,
+a quasi-regular tetrahedron has six contacts. A quarter has five
+contacts and one octahedral diagonal. The simplex volume share in
+Hales's (5.5) is the portion nearer to the vertex than to the other three
+vertices, Lipschitz by moving the bounding planes. The solid angle is
+smooth. For a tetrahedron the transfer vanishes at regularity by symmetry
+and zero sum, and the score is smooth. For an ideal quarter, cut the
+regular octahedron into four quarters about the given diagonal.
+The Voronoi share and solid angle are the same fraction of the respective
+amounts in the octahedron, by reflection in the cutting planes. This
+fraction is $1/4$ at a diagonal endpoint and $1/2$ at each other vertex.
+The shares use only the simplex vertices since the reflected vertices
+are no closer. Thus in Hales's units the ratio of solid angle to three
+times volume share is $\delta_{\rm oct}$, so the first two terms of
+(5.5) cancel. All four nearby vertex scores are nonpositive by
+Lemma~6.12 of \cite{Hales05}. Their sum equals four times the compression
+by (5.4) and (5.6) there. Equivalently, sum (5.5) and use
+Lemma~5.10 and the partition into actual simplex volume shares.
+In the original units this gives
+$-4\delta_{\rm oct}\operatorname{vol}(S)+(4/3)\sum_{i\in S}
+\operatorname{sol}(S,i)$, a smooth function vanishing at the ideal
+quarter. Hence each is $O(e_*)$, regardless of branch or diagonal.
+\item The volume reassigned from an ordinary Voronoi cell centered at
+$i$ to other V-cells is $O(e_*)$. A point $x$ in this cell can lose
+its nearest center only when $[i,x]$ is obstructed by a barrier, up to
+sets of volume zero. Indeed saturation puts $x$ inside the candidate
+cube of its nearest center. Let $y$ be a crossing point, a convex
+combination of the three barrier vertices. These differ from $i$ for
+almost every such $x$. Barriers are short triangles or simplex faces by
+Definition~3.2 of \cite{Hales05}. Their ideal shapes are equilateral
+triangles of side one or right isosceles triangles with legs one.
+The weighted mean of the squared distances from the vertices to $y$ is
+at most $1/2+O(e_*)$, by comparison with the center of an enclosing
+circle. Their squared distances to $i$ are at least one. Subtraction
+gives $|x-i|^2\ge |y-i|^2\ge 1/2-O(e_*)$. The ordinary Voronoi outer
+radius is at most $1/\sqrt2+O(e_*)$ by the twelve bisectors as in
+Lemma~\ref{geo:volume}. The lost volume lies in a shell of thickness
+$O(e_*)$.
+\end{enumerate}
+
+\subsection{A periodic balance with controlled boundary terms}
+Write $O_i$ for the ordinary Voronoi cell of $i$ in $\Lambda$.
+In the following lemma radius and distance refer to packed coordinates.
+\begin{lemma}\label{vol:flux}
+There are periodic weights $\bar w_i\ge0$ satisfying the same gap
+and local lower bound \eqref{vol:radial} as $w_i$, and bounded
+periodic numbers $b_{ih}=-b_{hi}$ of fixed finite range, such that
+\[
+ |O_i|=v+\bar w_i-\sum_h b_{ih}.
+\]
+For some fixed $\rho$ and constant $C$, whenever the ball of radius
+$\rho$ about $i$ lies in the region of accurate charts with the
+required collars and no fillers,
+\begin{equation}\label{vol:fluxbound}
+ \sum_h |b_{ih}|\le C \sum_{z\in\Lambda\cap B(i,\rho)}\bar w_z .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $t_{ih}$ be the volume in $O_i$ assigned to the V-cell of $h$.
+Both families partition up to null sets by the usual Voronoi property
+and \cite[Lemma~3.8]{Hales05}. For $h\ne i$ put
+\[
+ b^0_{ih}=t_{hi}-t_{ih}
+   +\frac14\sum_{S\supset\{i,h\}}\big(a(S,i)-a(S,h)\big),
+ \qquad b^0_{ii}=0 .
+\]
+The sum over $h$ of the volume transfers is $V_i^{\rm H}-|O_i|$.
+Each simplex gives $a(S,i)$ in this sum since it has four vertices
+and its four transfers sum to zero. Thus the identity holds with
+$w_i,b^0_{ih}$. The range is at most three since ordinary cells
+have radius at most one, V-cells have radius at most $\sqrt3$, and
+Q-system edges have length at most $\sqrt2$. The entries are bounded
+by the local volume bounds and bounded simplex scores on the finitely
+many compact branches. Every off-diagonal transfer on a regular
+patch is bounded by the two estimates above, using the estimate for
+lost volume also at $h$. The number of neighbors within range is bounded.
+Choose $\rho$ to contain the fixed alignment patches for all these
+terms including both endpoints of their contacts. Summing
+\eqref{vol:radial} on this ball bounds every corresponding $e_*$.
+This proves \eqref{vol:fluxbound} before averaging.
+
+If choices break periodicity, average $w_i,b^0_{ih}$ over simultaneous
+period translations with integer coefficients in $[-n,n]^3$ in a
+fixed common period basis of $Y$ and $F$. Take a common convergent subsequence for all sites
+and pairs, possible by boundedness and countability. Shifting the
+averages by any basis period changes them by $O(1/n)$, so the limits
+are periodic. The identity is a finite sum at each site, $O_i$ translates
+exactly, and the local inequalities persist by linearity and the triangle
+inequality. We do not take a limit of the saturation or any branch
+of the score.
+\end{proof}
+
+\subsection{Choosing the cut}
+\begin{proof}[Proof of Proposition~\ref{vol:cut}]
+In packed coordinates take $I_j$ to be the original sites at distance
+at most $jL$ from $\mathcal D$, where $L$ is a large fixed number.
+Let $W_j$ be the sum of $\bar w_i$ on $I_j\cup F$ plus $v\#F$.
+For every $j\ge1$,
+\[
+ c_\delta'(\#\mathcal D+\#F)\le W_j
+ \le C(1+j)^3(\#\mathcal D+\#F).
+\]
+Indeed a deficient original site either has the score gap or is
+within $1+\delta$ of a filler, and any filler accounts for boundedly
+many sites. The upper bound follows by separation. For any small fixed
+$\epsilon>0$ we can thus choose $2\le j\le J_0(\epsilon,\delta,L)$
+such that
+\[
+ W_{j+1}-W_{j-1}\le\epsilon W_j.
+\]
+Otherwise $W_{j+1}>(1+\epsilon)W_{j-1}$ would violate polynomial
+growth. If all masses vanish take $j=2$.
+
+Set $I=I_j$ and $G=Z\setminus I$ by correspondence. Here $L$ is
+chosen before $j$ large enough that all original sites farther than $L$
+from $\mathcal D$ admit the charts for Lemma~\ref{vol:flux} and have
+no fillers within its required radius. Increase $L$ also beyond
+$2\rho+4r_\partial+20$. In particular there are no transfers
+from fillers to $G$ or conversely. For a crossing pair
+$i\in I$, $h\in G$, $|i-h|\le3$, the distance from $i$ to
+$\mathcal D$ is in $(jL-3,jL]$. Therefore all sites in its
+$\rho$-ball belong to $A_j=I_{j+1}\setminus I_{j-1}$. By
+antisymmetry the internal terms in the sum of Lemma~\ref{vol:flux}
+over $I\cup F$ cancel, also for transfers across period faces.
+By separation each site belongs to boundedly many of the indicated
+balls. Hence
+\[
+ \left|\sum_{i\in I\cup F}|O_i|-v\#I-W_j\right|
+ \le \sum_{i\in I}\sum_{h\in G}|b_{ih}|
+ \le C\sum_{z\in A_j}\bar w_z
+ =C(W_{j+1}-W_{j-1})\le C\epsilon W_j .
+\]
+For sites in $G$, removing fillers has no effect on ordinary Voronoi
+cells. After undoing the dilation and using $\#I\le C_{J_0}\#\mathcal D$
+we obtain
+\[
+ |\Omega|\ge v\#I+\sum_{i\in G}|\operatorname{Vor}_Z(i)|
+       +(1-C\epsilon-C_{J_0,\delta}\eta)W_j .
+\]
+By Lemma~\ref{geo:volume} the replacement of ordinary volumes by $V_i$
+costs at most $C D_\partial$, since full cells cancel.
+Every endpoint of $\mathcal E_\partial$ belongs to $A_j$ by the
+same distance argument, allowing a factor two for scaling. Consequently
+\[
+ D_\partial\le
+ \sum_{e\in\mathcal E_\partial}\big((1+\eta)l_e-1+\eta\big)
+ \le C\sum_{z\in A_j}\bar w_z + C\eta \#I
+ \le (C\epsilon+C_{J_0,\delta}\eta)W_j.
+\]
+Here \eqref{vol:radial} controls the first part and bounded occupancy
+near $I$ controls the edge count. Choose $\epsilon$ small in terms of $K_0$
+and the fixed local bounds, then $\eta$ sufficiently small after
+$J_0$ is fixed. This proves \eqref{vol:main}.
+\end{proof}
+\section{The enthalpy inequality without a separation assumption}\label{sec:assembly}
+For a periodic set $X$ with $N$ sites per cell $\Omega$ use the notation
+\[
+ \mathcal E_W(X)=\frac12\sum_{x\in X\cap\Omega}
+                  \sum_{y\in X\setminus\{x\}}W(|x-y|).
+\]
+Here and below use half-open period cells. Absolute convergence follows
+from periodicity, simplicity of the set and $s>3$. Enlarging the period
+multiplies all extensive quantities accordingly. In this section all
+volumes and energies are in the normalized units of Section~\ref{sec:phase}.
+
+\begin{theorem}[Quantitative periodic inequality]\label{main:quant}
+Let $X$ be a nonempty periodic set. Fix the chart constants of
+Proposition~\ref{reg:main}. For all sufficiently
+large $s$ and every normalized parameter in Section~\ref{sec:phase}, one
+can choose a possibly enlarged common period cell $\Omega$ for all counts
+(including $N$) and remove $m$ particles per cell, leaving a nonempty
+separated set $Z=G\sqcup I$ as in Proposition~\ref{vol:cut}, such that
+\begin{align}
+ \mathcal E_W(X)+P|\Omega|-Ng_* \ \ge\ &
+ c(1+P)(m+|I|+Q)+c JM \notag\\
+ &+\tfrac12\sum_{x\in G}(g_{q_x}-g_*).                 \label{main:coercive}
+\end{align}
+The constants can be chosen independently of the period, $s$ and $u$.
+The partition, edges and strains are as in Sections~\ref{sec:regular}
+and \ref{sec:pressure}. All sites of degree less than twelve in $Z$ lie in $I$.
+\end{theorem}
+
+\begin{proof}
+We record the order of choices. First fix the interaction ratio and
+the gaps in the shell cutoffs. Use the geometry estimates on preliminary
+small neighborhoods. Fix the radii in Section~\ref{sec:regular},
+including $C_3$ then $C_4$ and $L_0$ then $L_1$, reducing $c_3$ for
+the enlarged charts. Fix the large constant $K$ of \eqref{ph:tangent}
+to dominate the negative quadratic coefficients on these neighborhoods.
+Shrink the chart tolerance, then take $\delta$ small for the fixed
+charts. Choose $K_0$ in Proposition~\ref{vol:cut} larger than the
+fixed boundary coefficients specified below. Now choose the layer
+width, $\epsilon$, $J_0$ and finally the pruning parameter $\eta$ as
+in that proposition. Only thereafter need $s$ exceed all the resulting
+thresholds.
+
+\emph{Pruning.} Enlarge the period so no point is within two of any of
+its own images. Take a maximal periodic subset $Z$ with separation
+$t_0=(1+\eta)^{-1}$. Each deleted particle is within $t_0$ of a retained
+one. On $(0,t_0]$ the potential is bounded below by $H_s$ growing
+exponentially in $s$, uniformly in the normalized parameters.
+For the powers this follows from
+$t^{-bs}(1-u t^{(b-1)s})\ge t_0^{-bs}/2$ for large $s$.
+For the Gaussian it is immediate. In every case the negative part
+is bounded by $C_b(1+t)^{-6}$, by the well minimum and decay beyond
+one. Hence the total negative part between deleted and retained
+particles is $O(m)$ by separation of $Z$.
+
+For pairs of deleted particles tile space by cubes of side $1/4$ and
+let $n_j$ count the deleted sites in cube $j$. In a large union of period
+cells, restrict the counts to that union. The negative part between the
+deleted sites is at most $C\sum_j n_j^2$ by summability of the cube
+envelope and $2n_i n_j\le n_i^2+n_j^2$. Same-cube pairs contribute a
+positive part at least $H_s\sum_j n_j(n_j-1)/2$. Thus the net contribution
+from deleted-deleted pairs is bounded below by minus a constant times
+their population, uniformly in the union. Divide by the number of period
+cells and let the union increase in homothetic boxes. The energy per cell
+converges by absolute summability for this fixed periodic configuration,
+first cutting off at a fixed range. Adding the short deleted-retained
+pairs yields
+\[
+ \mathcal E_W(X)-\mathcal E_W(Z)\ge (H_s-C)m .
+\]
+This pays $mH_0$ and a positive multiple of $(1+P)m$ since $P=O(s)$.
+
+\emph{Regular sites and the cut.} Apply Proposition~\ref{vol:cut} to $Z$.
+Split the energy into half sums from $G$ and from $I$. In the regular
+half sums count the contacts and leave the sum over $\mathcal N_x$
+as in \eqref{reg:site}. Redistribute the octahedral diagonals as the
+full sum of their three energies shared equally over the six vertices.
+This preserves the total on full octahedra and costs $o(1)|I|$ on
+mixed ones, since their diagonal lengths stay uniformly above one and
+there are $O(|I|)$ such cells. Use \eqref{vol:main} for the pressure.
+Subtracting $H_0$ at each regular site removes the constants, since there
+are twelve spokes, six octahedra and eight tetrahedra at that site.
+After subtracting $\mathcal R_x$ the remaining terms at regular sites
+are precisely the linear terms of contacts, cell volumes and diagonals.
+
+The total linear coefficient on an edge with the full star of incident
+cells counted and both endpoints regular is zero by \eqref{ph:balance}.
+All edges with incomplete incidence or endpoint counts in this calculation
+belong to $\mathcal E_\partial$. The coefficient at any such edge is at
+most $C_0 P+o(1)$ in absolute value, since $W'(R)=o(1)$ and
+$W'(1)=-vP/2-RW'(R)/2$. The $o(1)$ part costs $o(1)|I|$ by separation.
+The constant $C_0$ uses only the fixed incidences. Also
+$Q_{\rm ext}\le D_\partial$, since the relevant edges are mixed-cell
+edges with $|l_e-1|\le1$. Choose $K_0$ larger than $C_0$ plus the
+coefficient of $P Q_{\rm ext}$ in \eqref{reg:estimate}. The volume
+surplus thus covers both expenses. In particular neither step requires
+division by the pressure.
+
+\emph{Exceptional sites.} Put $n=\#\mathcal D$. After subtraction
+of $H_0$ on $I$, the terms still available there, including the
+volume surplus and up to $o(1)|I|$, are bounded below by
+\begin{equation}\label{main:bad}
+ c_2 Pn+
+ \frac12\sum_{i\in I}\left(\sum_{e\ni i}(W(l_e)-W(1))
+                  -(12-\deg i)W(1)\right).
+\end{equation}
+Indeed $3W(R)=o(1)$ and every noncontact is at distance at least
+$(1+\delta)/(1+\eta)>1+\delta/2$. Summing the envelope beyond that
+distance costs $o(1)$ per site by separation and annular counting.
+Each parenthesis is bounded below by a fixed negative constant.
+As $|I|\le C_2 n$, there is a fixed $P_0$ such that for $P\ge P_0$
+the expression \eqref{main:bad} is at least $c_2 P n/2$.
+
+For $0\le P\le P_0$ the Gaussian and the purely repulsive endpoint
+are absent for large $s$. Equation~\eqref{ph:scale} gives
+$u=b+O(1/s)$ uniformly. Now $W(1)=1-b+o(1)$, and
+$\inf_{t>0}W(t)=-(b-1)(u/b)^{b/(b-1)}=1-b+o(1)$.
+Every missing contact thus contributes a fixed positive amount while
+every present contact loses at most $o(1)$. Since there are at least
+$n$ missing incidences, \eqref{main:bad} controls $(1+P)|I|$ also in
+this range, with a possibly smaller constant.
+
+Finally add \eqref{reg:estimate}. All $o(1)|I|$ errors are absorbed,
+and $g_*-H_0=o(1)$ by the relaxation and tail estimates of
+Section~\ref{sec:phase}. This also permits replacing $H_0$ by $g_*$
+on the exceptional and deleted sites. This proves \eqref{main:coercive}.
+\end{proof}
+
+Equality at the minimum entails $m=|I|=M=Q=0$.
+The graph is connected by the greedy paths of Lemma~\ref{geo:tail}
+(their construction uses only full stars). Hence there is just one type,
+and all reference lengths are relaxed. Applying the same lemma in
+arbitrarily large balls proves congruence with the corresponding pure
+crystal. Conversely each winning pure crystal attains equality in the
+enthalpy minimum. At coexistence any positive density of contacts separating
+unlike regular stars costs a strictly positive amount by \eqref{main:coercive},
+even though the two bulk enthalpies agree.
+\section{Free boundaries, prescribed densities and phase fractions}\label{sec:limits}
+
+\subsection{Zero pressure}
+At $p=0$ repeat an arbitrary finite configuration in a cube so large
+that all pairs between copies have negative interaction and the gaps
+exceed every fixed chart collar in the proof. In particular no contacts
+cross between copies. Theorem~\ref{main:quant} bounds the finite-cluster
+energy from below, since removing the interactions between copies only
+increases it. Here and in this section we convert to physical units
+by multiplying the normalized energy by $a^{-bs}$ and lengths by $a$.
+
+In each copy let $n$ be the number retained after pruning. We claim at least
+$c n^{2/3}$ of these are deficient, using the notation of
+Section~\ref{sec:pressure}. Work in the packed coordinates of one
+copy. Its union of closed unit balls has volume at least
+$n|B(0,1/2)|$. Only centers within a fixed distance of a deficient
+site can contribute to the exterior boundary. Indeed a full Barlow
+chart with sufficiently small error covers the unit ball of its
+center by open balls of radius strictly less than one about chart sites,
+by the covering-radius bound. Thus the surface area is at most a constant
+times the number of deficient sites. The Euclidean isoperimetric
+inequality proves the claim. A copy with no retained site is harmless.
+Adding the deletion cost and using
+$N-n+n^{2/3}\ge N^{2/3}$ in each copy, even if a supercell was used,
+gives the lower surface bound in Theorem~\ref{thm:free}.
+
+For the reverse inequality cut a cube of the relaxed zero-pressure
+HCP crystal containing between $N$ and $N+O(N^{2/3})$ points.
+Such cubes follow by counting fundamental cells and enlarging the side
+by a bounded amount. For side $L$ the absolute cost of missing
+interactions is $O(L^2)$: each unit depth layer contains $O(L^2)$
+sites and the tail per site at depth $k\ge1$ is $O((1+k)^{3-s})$.
+Here $s>4$ suffices. Removing excess points costs only a bounded amount
+per point. The finite minimum exists as well. Induct on $N$ from one
+particle. For each split, two minimizing smaller clusters placed far
+enough apart have all cross interactions negative, giving strict
+subadditivity. A minimizing sequence avoids collisions by boundedness
+below of each other pair. If unbounded modulo translation, a subsequence
+with each distance converging in $[0,\infty]$ splits into at least two
+bounded groups diverging from one another, contradicting strict
+subadditivity. Compactness gives a minimizer.
+
+\subsection{The density problem}
+Let $w>0$ denote physical volume per particle. Use closed cubes.
+For potentials diverging at zero the finite minimum is attained by
+compactness, assigning infinite energy to collisions. For the Gaussian
+first minimize over all tuples. At sufficiently low density no pair can
+coincide, since moving one such particle to a uniform point of the cube
+would reduce its interaction in expectation. Its new expected contribution
+is at most the density times the integral of the Gaussian, strictly less
+than one.
+
+Fix $p\ge0$. For
+$N$ points in a cube of side $L$ with $L^3/N\to w$, repeat with
+period $L+2$ on each axis. As above all added interactions are
+nonpositive. Consequently the lower limit of energy per particle
+is at least
+\[
+ h(p)-p w,\qquad h(p)=a^{-bs}g_* .
+\]
+This holds simultaneously as a family of bounds for all $p\ge0$.
+The same argument for a purely repulsive interaction uses padding
+$L^\theta$ with $3/k<\theta<1$ for a power $r^{-k}$, and for instance
+$\theta=1/2$ for a Gaussian. The total added interaction per cell
+is then $o(N)$ even without separation. For the power the 26 nearest
+copies contribute at most $C N^2 L^{-k\theta}$, and the remaining
+copies $O(N^2 L^{-k})$ by summability. The Gaussian admits the same
+estimate with any sufficiently high power. Use the supporting pressure
+given by normalization and restore physical units. For $r^{-k}$ one
+scales the minimizing FCC crystal to the desired $w$ by homogeneity,
+multiplying the supporting pressure by the length factor to power
+$-k-3$. For the Gaussian use the last paragraph on the repulsive
+branches in Section~\ref{sec:phase}.
+
+For the two-power family write $V_H(0)$ for the zero-pressure
+specific volume. By the strict volume monotonicity proved in
+Section~\ref{sec:phase}, the winning crystals attain every $w$ in
+$(0,V_F^*]$ and $[V_H^*,V_H(0)]$. They give the supporting value at
+the corresponding $p$. Between $V_F^*$ and $V_H^*$ mix the two crystals
+at $p_*$ with particle fractions
+\[
+ \lambda_F=\frac{V_H^*-w}{V_H^*-V_F^*},\qquad
+ \lambda_H=1-\lambda_F .
+\]
+The linear combination of their energies per particle equals
+$h(p_*)-p_*w$. For $w>V_H(0)$ let the zero-pressure HCP crystal occupy
+the volume fraction $V_H(0)/w$ and leave the rest empty.
+
+Here is the upper bound with the exact required population. Divide
+the cube into slabs of volume fractions $\lambda_q V_q/w$ as prescribed
+above, omitting a phase if its fraction is zero and reserving any
+remaining slab for vacuum. Use the same prescription for a single
+phase. Leave gaps of width $L^{1/2}$ at slab boundaries. For each
+occupied slab, assign the prescribed particle count up to integer
+rounding with total $N$. Its volume after the gaps divided by its
+assigned count tends to the target specific volume. Dilate the crystal
+by a factor tending to one so its expected count by volume is the
+assigned count (averaging translations over a period parallelepiped).
+Some translation gives at least that count and at most $O(L^2)$
+excess by boundary counting. Trim the excess. The within-slab energy
+per particle tends to the claimed value by absolute summability,
+uniform for these dilations, and the boundary estimate above.
+Between distinct slabs the absolute energy per particle tends to zero
+by separation and the diverging gaps. The construction works for
+the repulsive crystals too. It proves the asserted limits and hence
+the supporting-line formula, including both coexistence endpoints.
+
+\subsection{Local order and the lever rule}
+For fixed interaction parameters take any sequence asymptotically
+minimizing the energy per particle at a prescribed $w$. Use the
+periodization just described at a supporting pressure. The periodic
+enthalpy excess is $o(N)$ per copy by the matching lower and upper
+bounds. The same assertion holds for asymptotically minimizing free
+clusters using zero pressure and arbitrarily large gaps. After any
+supercell enlargement, interpret all proportions over the entire
+supercell. In \eqref{main:coercive} the fraction of deleted sites and
+of exceptional sites, the density per particle of unlike edges, and
+the mean squared strain all tend to zero. In particular a uniform
+particle with probability tending to one has, within any fixed radius,
+no deletion, exceptional site or change of type, and all relaxed strains
+there tend to zero in probability. Indeed each offending site or edge
+affects only boundedly many retained roots by separation. Outside
+coexistence a losing type has vanishing frequency as well.
+Lemma~\ref{geo:tail}, with a large fixed collar, gives local convergence
+up to rigid motions to the corresponding relaxed crystal. The diverging
+gaps, or at positive density the $O(L^2)$ bound for retained sites in
+a fixed boundary layer, justify this assertion for the original samples.
+
+At coexistence take a subsequential limit $\lambda$ of the fraction
+of FCC roots. In the periodized configuration the ordinary cell volumes
+at typical retained sites converge to their respective crystal volumes,
+by the local bounds of Lemma~\ref{geo:volume}; the same conclusion
+follows directly by motion of bisectors and a uniform outer radius.
+Nonnegativity of all other volumes gives
+$w\ge\lambda V_F^*+(1-\lambda)V_H^*$. The energy per particle is at
+least the same mixture of the two pure energies in the limit. Indeed
+pruning does not increase total energy, and in the retained set the
+tail is uniformly summable and the bounded-range energies are uniformly
+bounded, by separation. Adding $p_*$ times the volume inequality must
+give equality, since the mixture has enthalpy $h(p_*)$ and the sequence
+attains this value. As $p_*>0$, the volume inequality is itself an
+equality, forcing $\lambda=\lambda_F$. This argument concerns typical
+local order. It allows defects of vanishing density and does not
+assert a common orientation of separated grains.
+
+\subsection{The sharp Riesz coefficient}
+Dilating the unit cube by $N^{1/3}$ takes an $N$-point configuration
+to specific volume one and multiplies its $r^{-k}$ energy by
+$N^{-k/3}$. The prescribed-density result therefore gives the
+ordered-pair constant $C_{k,3}=\zeta_{\rm FCC}(k)$ in the convention
+of Theorem~\ref{thm:rep}. The factor two from ordered pairs cancels
+the half in the per-particle energy. For the geometric transfer apply
+\cite[Theorem~1, (11)]{BHS} with $d=3$ and exponent $k>3$.
+It requires closedness, here supplied by compactness of $A$, and
+rectifiability in the bounded-domain Lipschitz sense stated in
+Theorem~\ref{thm:rep}. It gives the same ordered-pair constant as on
+the unit cube divided by $\mathcal H^3(A)^{k/3}$.
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{BST} L. B\'etermin, L. \v{S}amaj and I. Trav\v{e}nec,
+Three-dimensional lattice ground states for Riesz and Lennard-Jones type
+energies, arXiv:2107.14020v4 (2022).
+\bibitem{BHS} S. V. Borodachov, D. P. Hardin and E. B. Saff,
+Asymptotics for discrete weighted minimal Riesz energy problems on
+rectifiable sets, arXiv:math-ph/0602025v1 (2006).
+\bibitem{Sphere} J. S. Brauchart, D. P. Hardin and E. B. Saff,
+The next-order term for optimal Riesz and logarithmic energy asymptotics
+on the sphere, arXiv:1202.4037v1 (2012).
+\bibitem{CKS} H. Cohn, A. Kumar and A. Sch\"urmann,
+Ground states and formal duality relations in the Gaussian core model,
+arXiv:0911.2169v2 (2010).
+\bibitem{FT} L. Flatley and F. Theil,
+Face-centered cubic crystallization of atomistic configurations,
+arXiv:1407.0692v1 (2014).
+\bibitem{Goel4D} D. Goel,
+Four-dimensional crystallization holds for steep forces, settling
+Cohn--Kumar--Sch\"urmann's (2009) low-density conjecture,
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.25323816}
+\bibitem{Hales05} T. C. Hales, A proof of the Kepler conjecture,
+Ann. of Math. (2) \textbf{162} (2005), 1065--1185.
+\bibitem{Hales09} T. C. Hales, J. Harrison, S. McLaughlin, T. Nipkow,
+S. Obua and R. Zumkeller, A revision of the proof of the Kepler
+conjecture, arXiv:0902.0350v1 (2009).
+\bibitem{Hales12} T. C. Hales, A proof of Fejes T\'oth's conjecture on
+sphere packings with kissing number twelve, arXiv:1209.6043v1 (2012).
+\bibitem{Maltby} T. W. Maltby, A. Robles-Navarro, J. K. Hartlaub,
+A. A. Buchheit, {\O}. Wilhelmsen, M. Hammer and P. Schwerdtfeger,
+Pressure-dependent hcp-to-fcc phase transition path derived from exact
+lattice summations over inverse power law potentials, arXiv:2610.22855v1
+(2026).
+\bibitem{Partay} L. B. P\'artay, C. Ortner, A. P. Bart\'ok, C. J. Pickard
+and G. Cs\'anyi, Polytypism in the ground state structure of the
+Lennard-Jonesium, arXiv:1705.01751v1 (2017).
+\bibitem{Barlow} A. Robles-Navarro, S. Cooper, A. Travesset and
+P. Schwerdtfeger, Barlow packings all have maximum packing fraction:
+Why it is so hard to find Barlow structures other than fcc or hcp?,
+arXiv:2611.07197v1 (2026).
+\bibitem{TS} S. Torquato and F. H. Stillinger,
+New duality relations for classical ground states, arXiv:0710.5315v3 (2008).
+\end{thebibliography}
+
+\end{document}

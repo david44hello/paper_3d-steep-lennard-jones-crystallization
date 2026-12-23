@@ -94,27 +94,28 @@ theorem deletion (s : Scales c d B p₀) (h : Pieces C c d B p₀ loss A X K)
     linarith only [hs, s.cpos, mul_nonneg s.cpos.le hp]
   linarith only [h.pruning, mul_le_mul_of_nonneg_right step (Cut.removed_nonneg h.geometry)]
 
-theorem assemble (s : Scales c d B p₀) (e : Estimates C c d B p₀ A)
-    (X : Periodic) : ∃ K : Cut, K.valid C X ∧ K.bound C A c := by
-  obtain ⟨loss, _, pair, pieces⟩ := e.pieces
-  obtain ⟨K,h⟩ := pieces X
-  refine ⟨K,h.geometry,?_⟩
+/-- The quantitative inequality for one cut. -/
+theorem bound_of_pieces (s : Scales c d B p₀) (h : Pieces C c d B p₀ loss A X K)
+    (pressure : 0 ≤ A.P) (tail : 0 < A.J) (saving : A.best - A.ref ≤ c)
+    (pair : A.W (Real.sqrt 6)/6 + loss ≤ -A.J/12 ∨
+      24*(A.W (Real.sqrt 6)/6 + loss + A.J/12) ≤ |A.gF - A.gH|) : K.bound C A c := by
   have surface := wall h pair
-  have exc := exceptional s h e.pressure e.saving
-  have prune := deletion s h e.pressure e.saving
-  have vol := mul_le_mul_of_nonneg_left h.localized e.pressure
-  have weight := mul_le_mul_of_nonneg_right s.small (mul_nonneg e.tail.le K.M_nonneg)
+  have exc := exceptional s h pressure saving
+  have prune := deletion s h pressure saving
+  have vol := mul_le_mul_of_nonneg_left h.localized pressure
+  have weight := mul_le_mul_of_nonneg_right s.small (mul_nonneg tail.le K.M_nonneg)
   have coef : c ≤ 1 := by linarith only [s.small]
   have strain := mul_le_mul_of_nonneg_right coef
-    (mul_nonneg (add_nonneg zero_le_one e.pressure) (K.Q_nonneg C A))
+    (mul_nonneg (add_nonneg zero_le_one pressure) (K.Q_nonneg C A))
   unfold Cut.bound Cut.excess
   rw [K.population]
   linarith only [K.split_energy A, surface, exc, prune, h.nearFar, vol, weight, strain]
 
-theorem periodic (b : ℝ) (_hb : 1 < b) (data : uniformEstimates b) : periodicBound b := by
-  obtain ⟨C,c,d,B,p₀,hC,sc,uniform⟩ := data
-  refine ⟨C,c,hC,sc.cpos,?_⟩
-  exact uniform.mono fun _ hs A hb he ha hr => assemble sc (hs A hb he ha hr)
+theorem assemble (s : Scales c d B p₀) (e : Estimates C c d B p₀ A)
+    (X : Periodic) : ∃ K : Cut, K.valid C X ∧ K.bound C A c := by
+  obtain ⟨loss, _, pair, pieces⟩ := e.pieces
+  obtain ⟨K,h⟩ := pieces X
+  exact ⟨K, h.geometry, bound_of_pieces s h e.pressure e.tail e.saving pair⟩
 
 end Assembly
 

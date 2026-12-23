@@ -12,7 +12,7 @@ open scoped Classical
 
 namespace Repulsive
 
-/-- Inputs for a normalized pure repulsion path. The ideal-shell comparison
+/-- Estimates for a normalized pure repulsion path. The ideal-shell comparison
 and the maximum HCP relaxation saving are both measured against W(T).
 The estimates apply before any density restriction. -/
 structure Shells (gaussian : Bool) (C : Charts) (s : ℝ) (A : Model) : Prop where

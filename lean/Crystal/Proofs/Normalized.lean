@@ -34,8 +34,8 @@ theorem repeatExcess {U : Periodic} {K : Cut} {C : Charts} {A : Model}
 
 namespace Repulsive
 
-/-- A comparison supplied by the normalized assembly with the geometric
-rigidity implication left as a separate premise. -/
+/-- The comparison from the normalized assembly, and the rigidity of configurations of zero cost as a
+separate clause. -/
 structure Input (C : Charts) (A : Model) : Prop where
   pressure : 0 < A.P
   tail : 0 < A.J

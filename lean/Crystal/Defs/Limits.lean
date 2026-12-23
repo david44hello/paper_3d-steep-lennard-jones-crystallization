@@ -1,10 +1,14 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import Crystal.Defs.Basic
-public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-public import Mathlib.MeasureTheory.Measure.Hausdorff
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Crystal.Defs.All
+
+/-!
+# Estimates for clusters and cubes
+
+Estimates from which the parts of Theorems 1.2 and 1.3 follow. No hypothesis of a main theorem uses
+them.
+-/
 
 @[expose] public section
 noncomputable section
@@ -12,38 +16,9 @@ namespace Crystal
 open Filter Topology
 open scoped MeasureTheory NNReal Classical
 
-/-- Distinct sites, ordered sum. -/
-def pairSum {E : Type} [MetricSpace E] (W : Potential) (S : Finset E) : ℝ :=
-  ∑ x ∈ S, ∑ y ∈ S.erase x, W (dist x y)
-
-def finiteEnergy (W : Potential) (S : Finset Point) := pairSum W S / 2
-
-def freeValues (W : Potential) (n : ℕ) : Set ℝ :=
-  {e | ∃ S : Finset Point, S.card = n ∧ finiteEnergy W S = e}
-
-def freeMin (W : Potential) (n : ℕ) := sInf (freeValues W n)
-def areaScale (n : ℕ) : ℝ := (n : ℝ) ^ (2/3 : ℝ)
-
-def cube (L : ℝ) : Set Point := {x | ∀ i, x i ∈ Set.Icc 0 L}
-def inBox (n : ℕ) (L : ℝ) (S : Finset Point) : Prop :=
-  S.card = n ∧ (S : Set Point) ⊆ cube L
-
-def boxValues (W : Potential) (n : ℕ) (L : ℝ) : Set ℝ :=
-  {e | ∃ S : Finset Point, inBox n L S ∧ finiteEnergy W S / n = e}
-
-def boxMin (W : Potential) (L : ℕ → ℝ) (n : ℕ) := sInf (boxValues W n (L n))
-def sizes (w : ℝ) (L : ℕ → ℝ) : Prop :=
-  (∀ᶠ n in atTop, 0 < L n) ∧ Tendsto (fun n => L n ^ 3 / (n : ℝ)) atTop (𝓝 w)
-
 def inCubes (W : Potential) (w e : ℝ) : Prop :=
   ∀ L, sizes w L → (∀ᶠ n in atTop, boxMin W L n ∈ boxValues W n (L n)) ∧
     Tendsto (boxMin W L) atTop (𝓝 e)
-
-def dualEnergy (W : Potential) (w : ℝ) : ℝ :=
-  sSup {e | ∃ p : ℝ, 0 ≤ p ∧ e = bulk W p - p * w}
-
-def lever (D : Branches) (w : ℝ) :=
-  (D.vH D.pStar - w) / (D.vH D.pStar - D.vF D.pStar)
 
 /-- The boundary estimates compare cube samples with padded periodic copies,
 and trial states with one or two slabs. The fraction is by particle. -/
@@ -97,35 +72,6 @@ structure BranchInputs (W : Potential) (D : Branches) : Prop where
   posF : 0 < D.vF D.pStar
   decrease : D.vH D.pStar ≤ D.vH 0
 
-/-- The matching covers the observation ball on both sides. It may use
-additional points just outside the ball, since all displacements are small. -/
-def matchesAt (S : Finset Point) (x : Point) (T : Set Point) (R ε : ℝ) : Prop :=
-  ∃ U : Set Point, congruent T U ∧ x ∈ U ∧ ∃ A B : Set Point,
-    A ⊆ ↑S ∧ B ⊆ U ∧ (↑S ∩ Metric.closedBall x R : Set Point) ⊆ A ∧
-    U ∩ Metric.closedBall x R ⊆ B ∧ ∃ f : Point → Point,
-      Set.BijOn f A B ∧ f x = x ∧ ∀ y ∈ A, dist y (f y) < ε
-
-def frequency (S : Finset Point) (n : ℕ) := (S.card : ℝ) / n
-
-def localOrder (S : ℕ → Finset Point) (win : Set Point → Prop) : Prop :=
-  ∀ R ε : ℝ, 0 < R → 0 < ε →
-    Tendsto (fun n => frequency ((S n).filter fun x =>
-      ¬ ∃ T, win T ∧ matchesAt (S n) x T R ε) n) atTop (𝓝 0)
-
-def winning (D : Branches) (p : ℝ) (T : Set Point) : Prop :=
-  (p ≤ D.pStar ∧ T = D.H p) ∨ (D.pStar ≤ p ∧ T = D.F p)
-
-def samples (L : ℕ → ℝ) (S : ℕ → Finset Point) :=
-  ∀ᶠ n in atTop, inBox n (L n) (S n)
-def specific (W : Potential) (S : ℕ → Finset Point) (n : ℕ) :=
-  finiteEnergy W (S n) / n
-
-def classified (D : Branches) (S F : ℕ → Finset Point) : Prop :=
-  (∀ n, F n ⊆ S n) ∧ ∀ R ε : ℝ, 0 < R → 0 < ε →
-    Tendsto (fun n => frequency ((S n).filter fun x =>
-      ¬ matchesAt (S n) x (if x ∈ F n then D.F D.pStar else D.H D.pStar) R ε) n)
-      atTop (𝓝 0)
-
 /-- An estimate for the fraction of roots whose chart meets a defect
 or whose displacement is too large. -/
 def chartBound (S : ℕ → Finset Point) (win : Set Point → Prop) (gap : ℕ → ℝ) : Prop :=
@@ -158,14 +104,6 @@ structure ClusterInputs (W : Potential) (D : Branches) : Prop where
 def clusterData (b : ℝ) (D : ℝ → Branches) :=
   ∀ᶠ s : ℝ in atTop, ClusterInputs (lj b s) (D s)
 
-def fccAt (w : ℝ) := fcc ((Real.sqrt 2 * w) ^ (1/3 : ℝ))
-def fccEnergy (W : Potential) (w : ℝ) := siteEnergy W (fccAt w)
-
-def periodicFCC (W : Potential) (w : ℝ) : Prop :=
-  (∃ X : Periodic, X.volume = w ∧ X.sites = fccAt w ∧ X.energy W = fccEnergy W w) ∧
-    ∀ X : Periodic, X.volume = w → fccEnergy W w ≤ X.energy W ∧
-      (X.energy W = fccEnergy W w ↔ congruent X.sites (fccAt w))
-
 /-- The comparison uses enthalpy at a supporting pressure, before imposing
 the volume constraint. Equality rigidity concerns the relaxed crystal. -/
 structure RepulsiveInputs (W : Potential) (w : ℝ) : Prop where
@@ -179,24 +117,12 @@ structure RepulsiveInputs (W : Potential) (w : ℝ) : Prop where
 def gaussianData (α : ℝ) := ∀ᶠ w : ℝ in atTop, RepulsiveInputs (gauss α) w
 def powerData := ∀ᶠ k : ℝ in atTop, ∀ w : ℝ, 0 < w → RepulsiveInputs (power k) w
 
-abbrev Ambient (d : ℕ) := EuclideanSpace ℝ (Fin d)
-
 /-- Mathlib's raw Hausdorff measure uses cubed diameters. -/
 def measure3 {d : ℕ} (A : Set (Ambient d)) := Real.pi / 6 * (μH[3] A).toReal
 def admissible3 {d : ℕ} (A : Set (Ambient d)) : Prop :=
   IsCompact A ∧ 0 < measure3 A ∧ μH[3] A ≠ ⊤ ∧
   ∃ B : Set Point, Bornology.IsBounded B ∧ ∃ f : Point → Ambient d,
     (∃ K : ℝ≥0, LipschitzOnWith K f B) ∧ f '' B = A
-
-def rieszMin {d : ℕ} (A : Set (Ambient d)) (k : ℝ) (n : ℕ) :=
-  sInf {e | ∃ S : Finset (Ambient d), S.card = n ∧ (S : Set (Ambient d)) ⊆ A ∧
-    pairSum (power k) S = e}
-
-def rieszScaled {d : ℕ} (A : Set (Ambient d)) (k : ℝ) (n : ℕ) :=
-  (n : ℝ) ^ (-1-k/3) * rieszMin A k n
-
-def unitZeta (k : ℝ) :=
-  ∑' y : {y // y ∈ fccAt 1 ∧ y ≠ 0}, power k (dist (0 : Point) y.val)
 
 /-- Borodachov–Hardin–Saff, Theorem 1, equation (11). The constant is
 unspecified and common to the unit cube and all the indicated sets. -/

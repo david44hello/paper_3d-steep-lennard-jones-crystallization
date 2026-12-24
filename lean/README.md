@@ -1,3 +1,18 @@
+<!-- LIVE-LINKS-START -->
+**Checked by three separate proof checkers: Lean 4, nanoda and con-ron. Statements compared with Comparator. Registered on Palomar: [PALOMAR-2026-12-22-000203](https://palomar-registry.org/entry?id=PALOMAR-2026-12-22-000203&version=1).**
+
+All main theorems of the paper are proved, given cited theorems from the literature (listed below; zero custom Lean axioms).
+
+| Check | What it tells the reader | Result |
+|---|---|---|
+| Lean 4 | every step of the proofs is correct | passed |
+| nanoda and con-ron | two other proof checkers, written independently, agree with Lean | passed |
+| Comparator | the theorems that are proved are exactly the ones we state | passed |
+| Palomar | a public registry of Lean proofs, which ran these checks again | registered December 22, 2026 |
+
+Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_3d-steep-lennard-jones-crystallization/
+<!-- LIVE-LINKS-END -->
+
 # Lean 4 formalization: 3D Crystallization Proved for Steep Lennard-Jones Potentials
 
 This folder proves the four main theorems of the paper from published theorems of other authors. The statements are about actual periodic sets, infinite pair sums, finite clusters and cubes in three-dimensional space.

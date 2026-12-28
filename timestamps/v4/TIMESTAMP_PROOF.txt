@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-28 02:13:51 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: d7a38a61f1da172aede7c7bb027829a10fedb636f430c9a6bda3e3b679ccff5e
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-28 02:13:45 UTC (signed by DigiCert, serial 0x301851DE0B892EA2031889C57D2A7AF5; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-28 02:13 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981927 at 2026-12-28 02:48:31 UTC (block hash 00000000000000000000a84e381075e7839cb3b2c01ddbd4bedc49add00d99d7; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -24,8 +24,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 d7a38a61f1da172aede7c7bb027829a10fedb636f430c9a6bda3e3b679ccff5e) at 2026-12-28 02:13:45 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): 3d_steep_lennard_jones_crystallization_v4.pdf.tsr certifies 3d_steep_lennard_jones_crystallization_v4.pdf (SHA-256 aef5764a9092e4931008ee439dad88d8cca516894abce71697c39a615a587dd2) at 2026-12-28 02:13:45 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 d7a38a61f1da172aede7c7bb027829a10fedb636f430c9a6bda3e3b679ccff5e) — Pending Bitcoin confirmation — submitted 2026-12-28 02:13 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): 3d_steep_lennard_jones_crystallization_v4.pdf.ots certifies 3d_steep_lennard_jones_crystallization_v4.pdf (SHA-256 aef5764a9092e4931008ee439dad88d8cca516894abce71697c39a615a587dd2) — Pending Bitcoin confirmation — submitted 2026-12-28 02:13 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 d7a38a61f1da172aede7c7bb027829a10fedb636f430c9a6bda3e3b679ccff5e) — Confirmed in Bitcoin block #981927 at 2026-12-28 02:48:31 UTC (block 00000000000000000000a84e381075e7839cb3b2c01ddbd4bedc49add00d99d7).
+- OpenTimestamps (.ots): 3d_steep_lennard_jones_crystallization_v4.pdf.ots certifies 3d_steep_lennard_jones_crystallization_v4.pdf (SHA-256 aef5764a9092e4931008ee439dad88d8cca516894abce71697c39a615a587dd2) — Confirmed in Bitcoin block #981927 at 2026-12-28 02:48:31 UTC (block 00000000000000000000a84e381075e7839cb3b2c01ddbd4bedc49add00d99d7).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
